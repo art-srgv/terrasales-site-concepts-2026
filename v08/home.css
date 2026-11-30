@@ -1,0 +1,143 @@
+/* ==========================================================================
+   TerraSales — homepage stages after section 2.
+   Buyer Truth (.bt, four facets in the tabs), Revenue Context + Terra Agent
+   (.ag, three calls → one grounded answer), Salesforce (.sfl, evidence →
+   review → sync), and the capsules on the people photos.
+   Shared parts: site.css (layout), ui.css (fragments), site.js (steps).
+   ========================================================================== */
+
+/* ---------- Buyer Truth: one call, four facets ---------- */
+.bt { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: calc(560 * var(--f)); }
+.bt .ui-meet { align-self: center; }
+.bt__card { position: relative; z-index: 1; }
+.bt__seg { display: inline-flex; gap: calc(2 * var(--f)); padding: calc(3 * var(--f)); border-radius: calc(9 * var(--f)); background: var(--ui-fill); font: 500 max(9.5px, calc(11 * var(--f)))/1 var(--ui-font); color: var(--ui-ink-60); }
+.bt__seg span { padding: calc(5 * var(--f)) calc(8 * var(--f)); border-radius: calc(6 * var(--f)); }
+.bt__seg .is-on { background: #fff; color: var(--ui-ink); box-shadow: 0 1px 2px rgba(9, 9, 11, .08); }
+
+/* 01 · the call's deal events on the timeline; a light sweeps through the call and each event lands as it passes */
+.bt .ui-tl__plot { height: calc(150 * var(--f)); }
+.bt .ui-tl__lanes { grid-template-rows: repeat(3, calc(50 * var(--f))); }
+.bt .ui-tl__plot { background:
+  linear-gradient(var(--ui-line), var(--ui-line)) 0 calc(50 * var(--f)) / 100% 1px no-repeat,
+  linear-gradient(var(--ui-line), var(--ui-line)) 0 calc(100 * var(--f)) / 100% 1px no-repeat; }
+.bt .ui-ev { top: var(--y); left: var(--x); }
+.bt .ui-ev--up .ui-ev__l { top: auto; bottom: calc(100% + 3 * var(--f)); }
+.bt .ui-ev--end .ui-ev__l { left: auto; right: calc(-6 * var(--f)); }
+.bt .ui-ev--start .ui-ev__l { left: calc(-6 * var(--f)); }
+.js .bt .ui-ev .ui-dot { transform: scale(.4); opacity: 0; transition: transform .5s var(--ease-out), opacity .3s var(--ease); }
+.js .bt .ui-ev__l { opacity: 0; transition: opacity .5s var(--ease) .1s; }
+.js .bt .ui-ev.is-on .ui-dot { transform: none; opacity: 1; }
+.js .bt .ui-ev.is-on .ui-ev__l { opacity: 1; }
+.bt .ui-tl__head { transition: none; }
+.bt.is-s2 .ui-tl__head { opacity: .8; left: 100%; transition: left 2.9s linear .25s, opacity .3s var(--ease); }
+.bt.is-s8 .ui-tl__head { opacity: 0; transition: opacity .5s var(--ease); }
+.bt__event { position: relative; z-index: 2; width: calc(300 * var(--f)); margin: calc(-12 * var(--f)) calc(-36 * var(--f)) 0 auto; align-self: flex-end; }
+.bt__card:has(+ .bt__event) { padding-bottom: calc(22 * var(--f)); }
+.bt__event .ui-pill { height: calc(20 * var(--f)); }
+.bt__event-title { margin-top: calc(10 * var(--f)); font: 500 max(11.5px, calc(14.5 * var(--f)))/1.3 var(--ui-font); }
+.bt__event-text { margin-top: calc(5 * var(--f)); font: 400 max(10.5px, calc(12.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-60); }
+.bt__event-foot { display: flex; justify-content: space-between; align-items: center; margin-top: calc(10 * var(--f)); }
+
+/* 02 · MEDDPICC letters fill in from the evidence */
+.bt .ui-lts { margin-top: calc(14 * var(--f)); padding-bottom: calc(14 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.bt__sigs { margin-top: calc(4 * var(--f)); }
+.bt .ui-sig .ui-time { margin-left: auto; }
+.bt .ui-sig__title { width: 100%; }
+
+/* 03 · people */
+.bt__people { margin-top: calc(8 * var(--f)); }
+
+/* 04 · next best action + next steps */
+.bt__nba { width: 100%; }
+.bt__steps { margin-top: calc(12 * var(--f)); }
+
+/* ---------- Revenue Context + Terra Agent: three calls → one answer with its sources ---------- */
+.ag { padding: calc(40 * var(--f)) calc(40 * var(--f)) calc(36 * var(--f)); display: flex; flex-direction: column; }
+.ag__calls { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(14 * var(--f)); position: relative; }
+.ag__calls::before {                             /* the line the calls sit on: one relationship over time */
+  content: ""; position: absolute; left: calc(20 * var(--f)); right: calc(20 * var(--f)); top: calc(29 * var(--f)); z-index: 0;
+  border-top: 1.5px dashed rgba(255, 255, 255, .8);
+}
+.ag__call { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.ag__call .ui-meet { padding-right: calc(12 * var(--f)); transition: box-shadow .45s var(--ease), transform .45s var(--ease-out); }
+.ag__call .ui-meet__title { max-width: calc(200 * var(--f)); }
+.ag__call:last-child .ui-meet__title { max-width: none; }
+.ag__call.is-read .ui-meet { box-shadow: 0 0 0 2px var(--acc-ink), 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-18 * var(--f)) rgb(var(--shade) / .5); transform: translateY(calc(-2 * var(--f))); }
+.ag__tick { position: absolute; top: calc(-7 * var(--f)); right: calc(-7 * var(--f)); width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 15px; min-height: 15px; border-radius: 50%; background: var(--acc-ink); color: #fff; display: grid; place-items: center; opacity: 0; transform: scale(.5); transition: opacity .3s var(--ease), transform .45s var(--ease-out); }
+.ag__tick svg { width: 60%; height: 60%; }
+.ag__call.is-read .ag__tick { opacity: 1; transform: none; }
+.ag__call .ui-vline { height: calc(28 * var(--f)); margin: calc(4 * var(--f)) 0 0; }
+.ag__chat { flex: 1; position: relative; margin-top: calc(2 * var(--f)); }
+.ag__chat .ui-chat__body { gap: calc(12 * var(--f)); }
+.ag__think { display: flex; align-items: center; gap: calc(10 * var(--f)); }
+.js .ag .ui-answer li { opacity: 0; transform: translateY(calc(6 * var(--f))); transition: opacity .5s var(--ease), transform .7s var(--ease-out); }
+.js .ag .ui-answer li.is-on { opacity: 1; transform: none; }
+.ag .ui-cite { transition: box-shadow .3s var(--ease); }
+.ag .ui-cite.is-hot { box-shadow: 0 0 0 2px var(--acc-ink); }
+.ag .ui-answer .ag__li1 { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(9 * var(--f)); }
+.ag__quote { grid-column: 2; display: block; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; opacity: 0; transition: max-height .6s var(--ease-out) .35s, margin-top .6s var(--ease-out) .35s, padding .6s var(--ease-out) .35s, opacity .4s var(--ease) .45s; }
+.ag__quote.is-open { max-height: calc(120 * var(--f)); margin-top: calc(9 * var(--f)); padding-top: calc(11 * var(--f)); padding-bottom: calc(12 * var(--f)); opacity: 1; }
+.ag__quote .ui-quote__top, .ag__quote .ui-quote__text { display: flex; }
+html:not(.js) .ag__tick { opacity: 1; transform: none; }
+html:not(.js) .ag__think { display: none; }
+html:not(.js) .ag__quote { max-height: none; margin-top: calc(9 * var(--f)); padding-top: calc(11 * var(--f)); padding-bottom: calc(12 * var(--f)); opacity: 1; }
+.js .ag .ui-steps, .js .ag__think { transition: opacity .4s var(--ease); }
+.js .ag.is-s5 .ag__think { opacity: 0; height: 0; overflow: hidden; margin: 0; }
+
+/* ---------- Salesforce: evidence → review → sync ---------- */
+.sfl { padding: calc(38 * var(--f)) calc(40 * var(--f)); display: flex; flex-direction: column; justify-content: center; }
+.sfl__row { display: grid; grid-template-columns: calc(172 * var(--f)) minmax(0, 1fr); column-gap: calc(24 * var(--f)); align-items: start; }
+.sfl__cap { padding-top: calc(10 * var(--f)); }
+.sfl__kick { font: 600 max(10px, calc(10.5 * var(--f)))/1.25 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: rgba(19, 22, 26, .72); }
+.sfl__title { margin-top: calc(7 * var(--f)); font: 500 max(11.5px, calc(14 * var(--f)))/1.3 var(--jakarta); color: var(--ink); }
+.sfl__sub { margin-top: calc(4 * var(--f)); font: 400 max(10.5px, calc(12.5 * var(--f)))/1.4 var(--inter); color: rgba(19, 22, 26, .72); }
+.sfl__links { position: relative; height: calc(30 * var(--f)); }
+.sfl__links .ui-vline { position: absolute; left: calc(196 * var(--f) + (100% - 196 * var(--f)) / 2); top: 0; height: 100%; margin: 0; }
+.sfl__quote { padding: calc(13 * var(--f)) calc(16 * var(--f)); }
+.sfl__quote p { margin-top: calc(8 * var(--f)); font: 500 max(12px, calc(15.5 * var(--f)))/1.35 var(--ui-font); letter-spacing: -.005em; }
+.sfl__quote .ui-hd__meta { white-space: normal; }
+.sfl__upd .ui-rows { margin-top: calc(6 * var(--f)); }
+.sfl__upd .ui-btn { margin: calc(4 * var(--f)) 0 calc(8 * var(--f)); }
+.sfl__rec { padding: calc(13 * var(--f)) calc(16 * var(--f)) calc(6 * var(--f)); }
+.sfl__rec .ui-rows dt { width: calc(76 * var(--f)); }
+.sfl .is-lit { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--acc-ink), 0 calc(22 * var(--f)) calc(46 * var(--f)) calc(-22 * var(--f)) rgb(var(--shade) / .4); transition: box-shadow .4s var(--ease); }
+
+/* ---------- the capsules on the people photos ---------- */
+.person .pod { padding: calc(10 * var(--f)) calc(14 * var(--f)) calc(10 * var(--f)) calc(10 * var(--f)); }
+.person .pod__main { white-space: normal; font-size: max(12px, calc(14.5 * var(--f))); }
+.person .pod__meta { white-space: normal; }
+.person .pod__ico { background: rgb(var(--acc-rgb) / .2); color: var(--acc-ink); }
+.person .pod__check { background: #12A05C; box-shadow: none; }
+.person .pod__check::after { opacity: 1; }
+
+/* ---------- ≤1180: stages flow in real px ---------- */
+@media (max-width: 1180px) {
+  .bt { max-width: 560px; }
+  .bt__event { width: min(280px, 80%); margin: -24px 0 0 auto; }
+  .ag { padding: 28px 20px; }
+  .ag__calls { gap: 10px; }
+  .ag__call .ui-meet__title { max-width: 150px; }
+  .ag__chat { margin-top: 2px; }
+  .sfl { padding: 32px 20px; }
+}
+@media (max-width: 780px) {
+  .bt__seg { display: none; }
+  .bt .ui-tl__lanes { font-size: 0; }
+  .bt .ui-tl { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+  .bt .ui-ev__l { font-size: 9.5px; }
+  .bt__event { width: 100%; margin: 12px 0 0; }
+  .ag__calls { flex-direction: column; align-items: stretch; gap: 8px; }
+  .ag__calls::before { display: none; }
+  .ag__call { align-items: stretch; }
+  .ag__call .ui-vline { display: none; }
+  .ag__call .ui-meet__title { max-width: none; }
+  .ag__chat { margin-top: 14px; }
+  .sfl__row { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .sfl__cap { padding-top: 0; }
+  .sfl__links .ui-vline { left: 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt .ui-ev .ui-dot, .bt .ui-ev__l, .bt .ui-tl__head, .ag .ui-answer li, .ag__quote, .ag__call .ui-meet, .ag__tick, .sfl .is-lit { transition: none !important; }
+  .bt .ui-tl__head { display: none; }
+}
