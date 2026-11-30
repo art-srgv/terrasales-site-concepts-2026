@@ -1,0 +1,244 @@
+/* Stakeholder intelligence — this page's product visuals (the slots in index.html). Prefix: .si- */
+/* ==========================================================================
+   Hero: a buying-committee map. The opportunity sits in the middle, the roles
+   from the page copy sit around it, filled with the people of the sample deal.
+   The links carry the evidence: solid = a person the calls support, dashed = a
+   role nobody fills yet, dotted = an emerging voice.
+   Bento: people and roles · what matters to Sarah Lee · a contact role proposed
+   for Salesforce and reviewed first. Context: what the evidence supports, and
+   what it does not. Sizes are N * var(--f) on the 1600 × 900 frame.
+   ========================================================================== */
+
+/* ---------- shared ---------- */
+.js .si-pop { opacity: 0; transform: scale(.72); transition: opacity .3s var(--ease), transform .6s var(--ease-out); }
+.js .si-pop.is-on { opacity: 1; transform: none; }
+.ui-av.si-av--dash { background: transparent; color: var(--ui-ink-70); border: 1.2px dashed rgba(9, 9, 11, .36); }
+
+/* ==========================================================================
+   HERO — buying-committee context
+   ========================================================================== */
+.si-hero.ph__stage { height: calc(560 * var(--f)); }
+.si-map { position: absolute; inset: 0; }
+
+/* the links, drawn in the same 1200 × 560 frame as the pieces */
+.si-wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.si-wire path { fill: none; stroke: rgba(255, 255, 255, .92); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.si-wire--ch path { stroke: rgba(255, 255, 255, .88); stroke-dasharray: 5 5; stroke-linecap: butt; }
+.si-wire--na path { stroke: rgba(255, 255, 255, .86); stroke-width: 2; stroke-dasharray: .1 5.9; }
+.si-wire .si-wire__lit { stroke: #fff; stroke-width: 3; stroke-dasharray: 28 400; stroke-dashoffset: 28; }   /* the solid links are 298 units long */
+
+/* the opportunity */
+.si-deal {
+  position: absolute; z-index: 1;
+  left: calc(440 * var(--f)); top: calc(220 * var(--f));
+  width: calc(320 * var(--f)); height: calc(80 * var(--f));
+  display: flex; align-items: center; gap: calc(13 * var(--f));
+  padding: 0 calc(20 * var(--f)) 0 calc(18 * var(--f));
+  border-radius: calc(20 * var(--f));
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .2),
+    0 0 0 calc(7 * var(--f)) rgba(255, 255, 255, .3),
+    0 calc(24 * var(--f)) calc(50 * var(--f)) calc(-22 * var(--f)) rgb(var(--shade) / .42);
+}
+.si-deal .ui-upd__ico { width: calc(40 * var(--f)); height: calc(40 * var(--f)); min-width: 30px; min-height: 30px; }
+.si-deal__tt { display: flex; flex-direction: column; gap: calc(3 * var(--f)); min-width: 0; }
+.si-deal__title { font: 500 max(12px, calc(16 * var(--f)))/1.25 var(--ui-font); letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-deal__meta { font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); white-space: nowrap; }
+
+/* the roles: the top two hang from the link (anchored by their lower edge), the lower two stand on it */
+.si-node { position: absolute; z-index: 1; width: calc(330 * var(--f)); }
+.si-node--eb { left: calc(64 * var(--f)); bottom: calc(374 * var(--f)); }
+.si-node--te { left: calc(806 * var(--f)); bottom: calc(374 * var(--f)); }
+.si-node--ch { left: calc(64 * var(--f)); top: calc(334 * var(--f)); }
+.si-node.ui-card, .si-node--ch { padding: calc(16 * var(--f)) calc(18 * var(--f)) calc(17 * var(--f)); }
+
+.si-role { display: flex; align-items: center; gap: calc(12 * var(--f)); }
+.si-role .ui-av { width: calc(38 * var(--f)); height: calc(38 * var(--f)); min-width: 28px; min-height: 28px; font-size: max(10px, calc(12 * var(--f))); letter-spacing: .02em; }
+.si-role__tt { display: flex; flex-direction: column; gap: calc(2 * var(--f)); min-width: 0; }
+.si-role__name { font: 500 max(11.5px, calc(15 * var(--f)))/1.3 var(--ui-font); letter-spacing: -.005em; }
+.si-role__sub { font: 400 max(10px, calc(12 * var(--f)))/1.35 var(--ui-text); color: var(--ui-ink-60); }
+
+.si-who {
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  box-sizing: content-box; min-height: calc(22 * var(--f));   /* content-box: the row is as tall as the chip with or without one, so the two top cards match */
+  margin-top: calc(14 * var(--f)); padding-top: calc(13 * var(--f));
+  border-top: 1px solid var(--ui-line);
+}
+.si-who__name { flex: 1; min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/1.35 var(--ui-font); }
+.si-who__name > span { font: 400 max(10px, calc(12.5 * var(--f)))/1.35 var(--ui-text); color: var(--ui-ink-60); }
+
+/* the source chip: where the role comes from */
+.si-src {
+  flex: none; display: inline-flex; align-items: center; gap: calc(5 * var(--f));
+  height: calc(22 * var(--f)); padding: 0 calc(8 * var(--f)) 0 calc(6 * var(--f));
+  border-radius: calc(7 * var(--f));
+  background: rgb(var(--acc-rgb) / .16); color: var(--acc-ink);
+  font: 500 max(10px, calc(11.5 * var(--f)))/1 var(--ui-text); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.si-src svg { width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px; }
+
+/* the role nobody fills yet */
+.si-node--ch { border-radius: calc(16 * var(--f)); background: rgba(255, 255, 255, .58); border: 1.5px dashed rgb(var(--shade) / .42); }
+.si-node--ch .si-role__sub { color: var(--ui-ink-70); }
+.si-who--none { align-items: flex-start; border-top: 1px dashed rgb(var(--shade) / .28); }
+.si-who--none .si-who__name { color: var(--ui-ink-70); }
+.si-who--none .si-who__note { display: block; margin-top: calc(3 * var(--f)); font: 400 max(10px, calc(12 * var(--f)))/1.4 var(--ui-text); color: var(--ui-ink-70); }
+
+/* an emerging voice */
+.si-node--na {
+  left: calc(883 * var(--f)); top: calc(334 * var(--f)); width: calc(176 * var(--f));
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  padding: calc(10 * var(--f)) calc(14 * var(--f)) calc(10 * var(--f)) calc(10 * var(--f));
+  border-radius: calc(16 * var(--f));
+  background: rgba(255, 255, 255, .58);
+  border: 1.5px dashed rgb(var(--shade) / .34);
+}
+.si-node--na .ui-av { width: calc(32 * var(--f)); height: calc(32 * var(--f)); }
+.si-na__tt { display: flex; flex-direction: column; gap: calc(1 * var(--f)); min-width: 0; }
+.si-na__name { font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); }
+.si-na__meta { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-70); }
+
+/* the story: the opportunity, then each role arrives with its link; the evidence runs in along the solid ones */
+.js .si-wire { opacity: 0; transition: opacity .7s var(--ease); }
+.js .si-map.is-s2 .si-wire--eb, .js .si-map.is-s4 .si-wire--te,
+.js .si-map.is-s5 .si-wire--ch, .js .si-map.is-s6 .si-wire--na { opacity: 1; }
+.js .si-map.is-s2 .si-wire--eb .si-wire__lit,
+.js .si-map.is-s4 .si-wire--te .si-wire__lit { animation: si-run 1.5s var(--ease) .2s both; }
+.js .si-src.is-on { animation: si-ping 1.1s var(--ease) .2s both; }
+@keyframes si-run { from { stroke-dashoffset: 28; } to { stroke-dashoffset: -298; } }
+@keyframes si-ping { from { box-shadow: 0 0 0 0 rgb(var(--acc-rgb) / .6); } to { box-shadow: 0 0 0 calc(10 * var(--f)) rgb(var(--acc-rgb) / 0); } }
+
+/* ==========================================================================
+   BENTO 1 — people and roles: two known, one emerging
+   ========================================================================== */
+.si-ppl { width: 100%; max-width: calc(330 * var(--f)); display: grid; gap: calc(10 * var(--f)); }
+.si-ppl__row {
+  display: flex; align-items: center; gap: calc(11 * var(--f));
+  padding: calc(11 * var(--f)) calc(12 * var(--f)) calc(11 * var(--f)) calc(11 * var(--f));
+  border-radius: calc(16 * var(--f));
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .14),
+    0 1px 2px rgb(var(--shade) / .06),
+    0 calc(16 * var(--f)) calc(34 * var(--f)) calc(-18 * var(--f)) rgb(var(--shade) / .32);
+}
+.si-ppl__row .ui-av { width: calc(34 * var(--f)); height: calc(34 * var(--f)); }
+.si-ppl__tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--f)); }
+.si-ppl__name { font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); }
+.si-ppl__meta { font: 400 max(10px, calc(11.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.si-ppl__row--new {
+  padding: calc(11 * var(--f) - 1.5px) calc(12 * var(--f) - 1.5px) calc(11 * var(--f) - 1.5px) calc(11 * var(--f) - 1.5px);
+  background: rgba(255, 255, 255, .58); box-shadow: none;
+  border: 1.5px dashed rgb(var(--shade) / .36);
+}
+.si-ppl__row--new .si-ppl__meta { color: var(--ui-ink-70); }
+
+/* ==========================================================================
+   BENTO 2 — what matters to Sarah Lee, each with its moment where there is one
+   ========================================================================== */
+.si-pri { width: 100%; max-width: calc(320 * var(--f)); }
+.si-pri__card { padding: calc(16 * var(--f)) calc(18 * var(--f)); }
+.si-pri__hd { display: flex; align-items: center; gap: calc(11 * var(--f)); padding-bottom: calc(14 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.si-pri__hd .ui-av { width: calc(34 * var(--f)); height: calc(34 * var(--f)); }
+.si-pri__tags { display: grid; gap: calc(9 * var(--f)); margin-top: calc(14 * var(--f)); }
+.si-pri__tags li { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--f)); }
+.si-pri__tags .ui-pill { height: calc(26 * var(--f)); padding: 0 calc(11 * var(--f)) 0 calc(10 * var(--f)); gap: calc(6 * var(--f)); font-size: max(10.5px, calc(12.5 * var(--f))); }
+
+/* ==========================================================================
+   BENTO 3 — a contact role proposed for Salesforce, reviewed before the sync
+   ========================================================================== */
+.si-crm { width: 100%; max-width: calc(320 * var(--f)); }
+.si-crm__panel { padding: calc(12 * var(--f)); border-radius: calc(22 * var(--f)); }   /* 22 − 12 = the button's 10: concentric at the lower corners */
+.si-crm__hd { display: flex; align-items: center; gap: calc(8 * var(--f)); min-height: calc(20 * var(--f)); padding: 0 calc(2 * var(--f)); }
+.si-crm__hd > svg { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; color: var(--ui-ink-70); }
+.si-crm__name { font: 500 max(11px, calc(13.5 * var(--f)))/1.2 var(--ui-font); }
+.si-crm__sf { margin-left: auto; display: inline-flex; align-items: center; gap: calc(6 * var(--f)); font: 500 max(10px, calc(12 * var(--f)))/1 var(--ui-text); color: var(--ui-green-ink); white-space: nowrap; }
+.si-crm__sf img { width: calc(20 * var(--f)); height: calc(20 * var(--f)); min-width: 16px; min-height: 16px; }
+.si-crm__upd {
+  margin-top: calc(10 * var(--f));
+  padding: calc(12 * var(--f)) calc(12 * var(--f)) calc(2 * var(--f));
+  border-radius: calc(12 * var(--f));
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+  transition: box-shadow .45s var(--ease);
+}
+.si-crm__upd .ui-rows { margin-top: calc(8 * var(--f)); }
+.si-crm__upd .ui-rows > div { min-height: calc(32 * var(--f)); }
+.si-crm__upd .ui-rows dt { width: calc(56 * var(--f)); }
+.si-crm__upd .ui-rows dd { font-size: max(11px, calc(13 * var(--f))); }
+.si-crm__btn { margin-top: calc(10 * var(--f)); height: calc(36 * var(--f)); font-size: max(11px, calc(13 * var(--f))); }
+.si-crm .ui-conf small { font-size: max(10px, .78em); }   /* the % sign keeps the 10px floor */
+/* while it is being reviewed, the update is outlined; the ring leaves once it is ticked and the sync waits on you */
+.js .si-crm.is-s2:not(.is-s4) .si-crm__upd { box-shadow: inset 0 0 0 1.5px var(--acc-ink), 0 0 0 calc(4 * var(--f)) rgb(var(--acc-rgb) / .2); }
+html:not(.js) .si-crm .ui-check { background: var(--ui-btn); box-shadow: none; }
+html:not(.js) .si-crm .ui-check::after { opacity: 1; transform: rotate(45deg); }
+
+/* ==========================================================================
+   CONTEXT — evidence boundaries: a role the calls support, a role they do not
+   ========================================================================== */
+.si-ctx.ctx__stage { display: flex; align-items: center; justify-content: center; }
+.si-ev { width: 100%; max-width: calc(532 * var(--f)); display: grid; gap: calc(16 * var(--f)); }
+.si-ev__card { padding: calc(20 * var(--f)) calc(22 * var(--f)) calc(22 * var(--f)); }
+.si-ev__hd { display: flex; align-items: center; gap: calc(12 * var(--f)); }
+.si-ev__hd .ui-av { width: calc(40 * var(--f)); height: calc(40 * var(--f)); min-width: 30px; min-height: 30px; font-size: max(10.5px, calc(13 * var(--f))); }
+.si-ev__tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--f)); }
+.si-ev__name { font: 500 max(12px, calc(16 * var(--f)))/1.3 var(--ui-font); letter-spacing: -.005em; }
+.si-ev__meta { font: 400 max(10px, calc(12.5 * var(--f)))/1.35 var(--ui-text); color: var(--ui-ink-60); }
+.si-ev__quote { margin-top: calc(18 * var(--f)); padding: calc(13 * var(--f)) calc(16 * var(--f)) calc(15 * var(--f)); box-shadow: 0 calc(12 * var(--f)) calc(24 * var(--f)) calc(-16 * var(--f)) rgba(9, 9, 11, .45); }
+.si-ev__quote .ui-quote__top { line-height: 1.35; }
+.si-ev__quote .ui-quote__text { margin-top: calc(9 * var(--f)); font-size: max(12px, calc(15.5 * var(--f))); }
+.si-ev__line { margin-top: calc(14 * var(--f)); padding-left: calc(12 * var(--f)); border-left: 2px solid rgb(var(--acc-rgb) / .6); font: 400 max(11px, calc(13.5 * var(--f)))/1.5 var(--ui-text); color: var(--ui-ink-70); }
+.si-ev__line span { color: var(--ui-ink-60); white-space: nowrap; }
+.si-ev__card--none {
+  padding: calc(18 * var(--f)) calc(22 * var(--f)) calc(20 * var(--f));
+  border-radius: calc(16 * var(--f));
+  background: rgba(255, 255, 255, .58);
+  border: 1.5px dashed rgb(var(--shade) / .42);
+}
+.si-ev__card--none .si-ev__name, .si-ev__card--none .ui-pill--dash { color: var(--ui-ink-70); }
+.si-ev__empty { margin-top: calc(14 * var(--f)); padding-top: calc(13 * var(--f)); border-top: 1px dashed rgb(var(--shade) / .3); font: 400 max(10.5px, calc(13 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-70); }
+
+/* ==========================================================================
+   ≤1180px — the map becomes a grid under the opportunity; the cells grow with their content
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .si-hero.ph__stage { height: auto; display: flex; align-items: center; }
+  .si-map {
+    position: relative; inset: auto;
+    width: 100%; max-width: 760px; margin: 0 auto;
+    padding: 40px 28px 64px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px;
+  }
+  .si-wires { display: none; }
+  .si-deal { position: relative; left: auto; top: auto; grid-column: 1 / -1; justify-self: center; width: auto; max-width: 100%; height: auto; padding: 14px 22px 14px 16px; margin-bottom: 22px; }
+  .si-deal::after { content: ""; position: absolute; left: 50%; top: calc(100% + 7px); height: 24px; border-left: 1.5px dashed rgba(255, 255, 255, .9); }
+  .si-node { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; }
+  .si-node--na { justify-self: start; }
+
+  .si-c1.cell__viz, .si-c2.cell__viz, .si-c3.cell__viz { height: auto; min-height: 280px; }
+
+  .si-ev { max-width: 600px; padding: 40px 24px; }
+}
+
+/* ≤780px — one column; long lines wrap */
+@media (max-width: 780px) {
+  .si-map { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 28px 16px 60px; }
+  .si-deal { justify-self: stretch; }
+  .si-deal__title { white-space: normal; }
+  .si-node--na { justify-self: stretch; }
+
+  .si-crm__upd .ui-upd__top { gap: 8px; }
+  .si-crm__upd .ui-rows dt { width: 48px; }
+
+  .si-ev { padding: 28px 16px; gap: 12px; }
+  .si-ev__card { padding: 18px 18px 20px; }
+  .si-ev__card--none { padding: 16px 18px 18px; }
+  .si-ev__line span { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .si-pop, .js .si-wire, .si-crm__upd { transition: none !important; }
+  .js .si-src.is-on { animation: none; }
+  .si-wire .si-wire__lit { display: none; }
+}
