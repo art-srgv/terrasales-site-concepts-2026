@@ -1,0 +1,307 @@
+/* Salesforce integration — this page's product visuals (the visual slots in index.html). Prefix: .sf- */
+/* Hero: evidence → review → Salesforce, read left to right: one quote, the CRM updates ticked in review (one change
+   shown), then the record after the sync.
+   Cells: 01 detect (one record, one stale field flagged, the moment that dates it), 02 review (one proposed change and
+   its quote), 03 sync (three approved updates pass down to Salesforce and land as synced).
+   Context: one call's evidence on its own, informing an Opportunity and a Contact Role when those records exist.
+   Colour: stages follow the palette (--card); text placed straight on a stage uses --on-card / --on-card-soft; the white
+   fragments keep the app's own ink; tints come from --acc-rgb and --shade, never a fixed pillar colour. Connectors are
+   white, and take the tone's shade on the pale Light stage.
+   Sizes: N * var(--f) on the desktop frame; ≤1180px real px, stacked. The final state is the default style:
+   the waiting states live under .js and leave as the stage steps play (site.js), so no-JS and reduced motion show it whole. */
+
+/* ==========================================================================
+   HERO — conversation source → CRM updates (user review) → Salesforce record
+   ========================================================================== */
+.sf-hero.ph__stage { height: calc(580 * var(--f)); }
+
+.sf-flow {                                       /* top padding: the captions sit above the axis, so the whole reads centred */
+  position: relative; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(56 * var(--f)) calc(44 * var(--f)) 0;
+}
+.sf-node { position: relative; flex: none; }
+.sf-node--src { width: calc(292 * var(--f)); }
+.sf-node--pan { width: calc(392 * var(--f)); }
+.sf-node--rec { width: calc(308 * var(--f)); }
+
+/* column captions sit just above their fragment, so the three read as one system on one axis */
+.sf-cap { position: absolute; left: 0; right: 0; bottom: calc(100% + 16 * var(--f)); }
+.sf-cap__kick { font: 600 max(10px, calc(10.5 * var(--f)))/1.25 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--on-card); }
+.sf-cap__title { margin-top: calc(7 * var(--f)); font: 500 max(12px, calc(15 * var(--f)))/1.3 var(--jakarta); letter-spacing: -.005em; color: var(--on-card); }
+.sf-cap__sub { margin-top: calc(3 * var(--f)); font: 400 max(11px, calc(12.5 * var(--f)))/1.4 var(--inter); color: var(--on-card-soft); }
+/* in the light looks the captions sit on a soft white plate, not as dark ink straight on the full-tone stage (Deep keeps white text) */
+html:not([data-palette="deep"]) .sf-cap { width: fit-content; max-width: 100%; padding: calc(8 * var(--f)) calc(12 * var(--f)) calc(9 * var(--f)); border-radius: calc(12 * var(--f)); background: rgba(255, 255, 255, .8); }
+
+/* horizontal connectors: a dashed line with a light that travels once */
+.sf-wire { position: relative; z-index: 2; flex: none; align-self: center; width: calc(56 * var(--f)); height: 0; }
+.sf-wire::before { content: ""; position: absolute; left: calc(7 * var(--f)); right: calc(7 * var(--f)); top: -.75px; border-top: 1.5px dashed rgba(255, 255, 255, .9); }
+.sf-wire i {
+  position: absolute; left: calc(7 * var(--f)); top: 0;
+  width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 calc(10 * var(--f)) #fff;
+  transform: translate(-50%, -50%); opacity: 0;
+}
+.js [data-seq] .sf-wire.is-go i { animation: sf-run-x .9s var(--ease) forwards; }
+@keyframes sf-run-x { 0% { left: calc(7 * var(--f)); opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 7 * var(--f)); opacity: 0; } }
+@keyframes sf-run-y { 0% { top: 7px; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: calc(100% - 7px); opacity: 0; } }
+
+/* — the conversation source: one quote, and where it sits in the call — */
+.sf-src { padding: calc(16 * var(--f)) calc(18 * var(--f)); }
+.sf-src .ui-hd__title { white-space: normal; }
+.sf-src__q { margin-top: calc(16 * var(--f)); font: 500 max(13px, calc(17 * var(--f)))/1.38 var(--jakarta); letter-spacing: -.01em; text-wrap: balance; }
+.sf-src .ui-mark { --mk: var(--acc-rgb); padding: 0 calc(3 * var(--f)); }
+.sf-src__at { display: flex; align-items: center; gap: calc(12 * var(--f)); margin-top: calc(16 * var(--f)); padding-top: calc(14 * var(--f)); border-top: 1px solid var(--ui-line); }
+.sf-src__bar { position: relative; flex: 1; min-width: 0; display: flex; gap: 2px; height: calc(6 * var(--f)); min-height: 5px; }
+.sf-src__bar span { flex: var(--w) 1 0%; border-radius: 3px; background: rgba(9, 9, 11, .09); }
+.sf-src__bar .is-cur { background: rgb(var(--acc-rgb) / .55); }
+.sf-src__bar i {                                 /* the playhead at 31:12 of 42:10 */
+  position: absolute; top: 50%; left: 74%;
+  width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 2px var(--ui-btn), 0 2px 6px rgb(var(--shade) / .35);
+  transform: translate(-50%, -50%);
+  transition: left 1.2s var(--ease-out), opacity .4s var(--ease);
+}
+.js .sf-flow:not(.is-s1) .sf-src__bar i { left: 0; opacity: 0; }
+
+/* — the CRM updates panel, as in the app: grey panel, white update cards, the sync button — */
+.sf-pan {
+  padding: calc(10 * var(--f));
+  border-radius: calc(22 * var(--f));
+  background: #F4F4F5;
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .16),
+    0 0 0 calc(7 * var(--f)) rgba(255, 255, 255, .3),
+    0 calc(28 * var(--f)) calc(56 * var(--f)) calc(-24 * var(--f)) rgb(var(--shade) / .42);
+}
+.sf-pan__hd { display: flex; align-items: center; gap: calc(8 * var(--f)); padding: calc(6 * var(--f)) calc(8 * var(--f)) calc(12 * var(--f)); }
+.sf-pan__ico { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; color: var(--ui-ink-70); }
+.sf-pan__title { font: 500 max(11px, calc(14 * var(--f)))/1.2 var(--jakarta); }
+.sf-pan__conn { margin-left: auto; display: inline-flex; align-items: center; gap: calc(6 * var(--f)); font: 500 max(10px, calc(12 * var(--f)))/1 var(--inter); color: var(--ui-green-ink); white-space: nowrap; }
+.sf-pan__conn img { width: calc(18 * var(--f)); height: auto; min-width: 15px; }
+.sf-pan__grp { display: flex; align-items: center; gap: calc(8 * var(--f)); padding: 0 calc(8 * var(--f)) calc(10 * var(--f)); font: 600 max(10px, calc(10.5 * var(--f)))/1.2 var(--inter); letter-spacing: .07em; text-transform: uppercase; color: var(--ui-ink-60); }
+.sf-pan__n::before { content: "·"; margin-right: calc(6 * var(--f)); }
+.sf-pan__grp .ui-check, .sf-pan__grp .ui-check::after { transition-delay: .2s; }
+.sf-pan__list { display: grid; gap: calc(6 * var(--f)); }
+.sf-upd { padding: calc(11 * var(--f)) calc(12 * var(--f)); border-radius: calc(12 * var(--f)); background: #fff; box-shadow: 0 0 0 1px var(--ui-line), 0 1px 2px rgba(9, 9, 11, .04); }
+.sf-upd .ui-upd__top { gap: calc(9 * var(--f)); }
+.sf-upd .ui-upd__ico { width: calc(24 * var(--f)); height: calc(24 * var(--f)); min-width: 20px; min-height: 20px; }
+.sf-flow .ui-conf small, .sf-rev .ui-conf small { font-size: max(10px, calc(9.5 * var(--f))); }   /* the % sign stays at the 10px floor */
+.sf-upd__chg {                                   /* the one change the first update carries */
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  margin-top: calc(10 * var(--f)); padding-top: calc(10 * var(--f));
+  border-top: 1px solid var(--ui-line);
+}
+.sf-upd__l { flex: none; width: calc(62 * var(--f)); font: 400 max(10px, calc(12 * var(--f)))/1.35 var(--inter); color: var(--ui-ink-60); }
+.sf-upd__chg .ui-chg { font: 500 max(11px, calc(13.5 * var(--f)))/1.35 var(--jakarta); }
+.sf-upd__chg .ui-chg svg { width: calc(13 * var(--f)); height: calc(13 * var(--f)); min-width: 10px; min-height: 10px; }
+.sf-pan .ui-btn { margin-top: calc(10 * var(--f)); border-radius: calc(12 * var(--f)); transition: transform .2s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease), opacity .45s var(--ease); }
+.js .sf-flow:not(.is-s5) .sf-pan .ui-btn { opacity: .45; }     /* ready once all three are ticked */
+
+/* — the Salesforce record: the stage takes the approved value, then "Synced" — */
+.sf-rec { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(6 * var(--f)); }
+.sf-rec .ui-hd__meta { white-space: normal; text-wrap: balance; }   /* the record name wraps, never cuts off, where the 10px floor leaves less room beside "Synced" */
+.sf-rec .ui-rows dt { width: calc(74 * var(--f)); }
+.sf-rec .ui-rows dd { display: flex; align-items: center; gap: calc(10 * var(--f)); padding: calc(8 * var(--f)) 0; }
+.sf-val__v { flex: 1; min-width: 0; display: grid; }
+.sf-val__v > span { grid-area: 1 / 1; transition: opacity .45s var(--ease), transform .6s var(--ease-out); }
+.sf-val__old { opacity: 0; transform: translateY(calc(-8 * var(--f))); font-weight: 400; color: var(--ui-ink-60); }
+.js .sf-val:not(.is-on) .sf-val__old { opacity: 1; transform: none; }
+.js .sf-val:not(.is-on) .sf-val__new { opacity: 0; transform: translateY(calc(8 * var(--f))); }
+.sf-val__ok { width: calc(16 * var(--f)); height: calc(16 * var(--f)); min-width: 14px; min-height: 14px; transition: opacity .3s var(--ease), transform .45s var(--ease-out); }
+.js .sf-val:not(.is-on) .sf-val__ok { opacity: 0; transform: scale(.4); }
+.js .sf-val.is-on { animation: sf-flash 1.4s var(--ease) both; }
+@keyframes sf-flash { 0%, 100% { background-color: rgb(var(--acc-rgb) / 0); } 25% { background-color: rgb(var(--acc-rgb) / .1); } }
+.js .sf-rec .ui-sync.st { transition: opacity .55s var(--ease), transform .8s var(--ease-out), background-color .4s var(--ease), color .4s var(--ease); }
+
+/* ==========================================================================
+   01 · DETECT — one record against the call: one stale field flagged, and the moment that dates it
+   ========================================================================== */
+.sf-det { width: 100%; max-width: calc(300 * var(--f)); }
+.sf-det__card { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(6 * var(--f)); border-radius: calc(22 * var(--f)); }
+.sf-det__rows { position: relative; margin-top: calc(12 * var(--f)); }
+.sf-det__row {
+  display: grid; grid-template-columns: calc(70 * var(--f)) minmax(0, 1fr) auto;
+  align-items: center; column-gap: calc(10 * var(--f)); row-gap: calc(8 * var(--f));
+  min-height: calc(42 * var(--f)); padding: calc(9 * var(--f)) 0;
+  border-top: 1px solid var(--ui-line);
+}
+.sf-det__l { font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--inter); color: var(--ui-ink-60); }
+.sf-det__txt { grid-column: 2 / -1; min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--jakarta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-det__val {                                   /* the pill reaches into the gap, so its text lines up with the value above */
+  justify-self: start; display: inline-flex; align-items: center;
+  height: calc(26 * var(--f)); min-height: 21px; padding: 0 calc(9 * var(--f)); margin-left: calc(-9 * var(--f));
+  border-radius: calc(7 * var(--f));
+  background: var(--ui-amber-bg); box-shadow: inset 0 0 0 1px rgba(214, 138, 0, .3);
+  font: 500 max(11px, calc(13.5 * var(--f)))/1 var(--jakarta); color: var(--ui-amber-ink);
+  transition: background-color .45s var(--ease), box-shadow .45s var(--ease), color .45s var(--ease);
+}
+.js .sf-det__row:not(.is-on) .sf-det__val { background-color: transparent; box-shadow: inset 0 0 0 1px rgba(214, 138, 0, 0); color: var(--ui-ink); }
+.sf-det__flag {
+  display: grid; place-items: center;
+  width: calc(20 * var(--f)); height: calc(20 * var(--f)); min-width: 16px; min-height: 16px;
+  border-radius: 50%; background: var(--ui-amber-bg); color: var(--ui-amber-ink);
+  transition: opacity .3s var(--ease), transform .45s var(--ease-out);
+}
+.sf-det__flag svg { width: 72%; height: 72%; }
+.js .sf-det__row:not(.is-on) .sf-det__flag { opacity: 0; transform: scale(.4); }
+.sf-det__ev { grid-column: 1 / -1; min-width: 0; }
+.sf-chip {
+  display: inline-flex; align-items: center; gap: calc(6 * var(--f)); max-width: 100%;
+  height: calc(26 * var(--f)); min-height: 21px; padding: 0 calc(9 * var(--f));
+  border-radius: calc(7 * var(--f)); background: var(--ui-fill);
+  font: 500 max(10px, calc(12 * var(--f)))/1 var(--jakarta); color: var(--ui-ink-70); white-space: nowrap;
+}
+.sf-chip svg { flex: none; width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 11px; min-height: 11px; }
+.sf-chip__t { padding-left: calc(6 * var(--f)); border-left: 1px solid rgba(9, 9, 11, .14); font: 500 max(10px, calc(11 * var(--f)))/1 var(--inter); color: var(--ui-ink-60); font-variant-numeric: tabular-nums; }
+.sf-det__scan {                                  /* one quiet pass over the fields */
+  position: absolute; z-index: 1; left: calc(-16 * var(--f)); right: calc(-16 * var(--f)); top: 0;
+  height: calc(26 * var(--f));
+  background: linear-gradient(180deg, rgb(var(--acc-rgb) / 0), rgb(var(--acc-rgb) / .09));
+  border-bottom: 1.5px solid rgb(var(--acc-rgb) / .45);
+  transform: translateY(-100%); opacity: 0; pointer-events: none;
+}
+.js .sf-det.is-s1 .sf-det__scan { animation: sf-scan 1.3s var(--ease) forwards; }
+@keyframes sf-scan { 0% { top: 0; opacity: 0; } 15%, 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* ==========================================================================
+   02 · REVIEW — one proposed change, the quote behind it, the reviewer's tick
+   ========================================================================== */
+.sf-rev { position: relative; width: 100%; max-width: calc(300 * var(--f)); display: flex; flex-direction: column; }
+.sf-rev__card { padding: calc(12 * var(--f)) calc(12 * var(--f)) calc(24 * var(--f)); border-radius: calc(22 * var(--f)); }
+.sf-rev__card .ui-upd__top { padding: calc(4 * var(--f)) calc(4 * var(--f)) 0; }
+.sf-rev__field { margin: calc(12 * var(--f)) 0 0; padding: calc(11 * var(--f)) calc(13 * var(--f)) calc(12 * var(--f)); transition: box-shadow .45s var(--ease), background-color .45s var(--ease); }
+.sf-rev__field.is-on, html:not(.js) .sf-rev__field { background: rgb(var(--acc-rgb) / .08); box-shadow: inset 0 0 0 1.5px rgb(var(--acc-rgb) / .5); }
+.sf-rev__l { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--inter); color: var(--ui-ink-60); }
+.sf-rev__chg { margin-top: calc(6 * var(--f)); font: 500 max(12px, calc(15.5 * var(--f)))/1.3 var(--jakarta); letter-spacing: -.005em; }
+.sf-rev__chg .ui-chg svg { width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 11px; min-height: 11px; }
+.sf-rev__src { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }   /* the call name never wraps at line-height 1 */
+.sf-rev__q { position: relative; z-index: 2; align-self: flex-end; width: calc(262 * var(--f)); max-width: 92%; margin: calc(-12 * var(--f)) calc(-8 * var(--f)) 0 0; }
+.sf-rev__q::before {                             /* the tooltip's caret, toward the field */
+  content: ""; position: absolute; left: calc(28 * var(--f)); top: calc(-4 * var(--f));
+  width: calc(10 * var(--f)); height: calc(10 * var(--f)); min-width: 8px; min-height: 8px;
+  border-radius: 2px; background: #13161A; transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   03 · SYNC — three approved updates pass down to Salesforce and land;
+   the button they pass into settles as "Synced to Salesforce"
+   ========================================================================== */
+.sf-land { width: 100%; max-width: calc(300 * var(--f)); display: flex; flex-direction: column; align-items: stretch; }
+.sf-land__list { padding: calc(4 * var(--f)) calc(14 * var(--f)); border-radius: calc(22 * var(--f)); }
+.sf-land__row { display: flex; align-items: center; gap: calc(10 * var(--f)); padding: calc(9 * var(--f)) 0; border-top: 1px solid var(--ui-line); }
+.sf-land__row:first-child { border-top: 0; }
+.sf-land__row .ui-upd__ico { width: calc(24 * var(--f)); height: calc(24 * var(--f)); min-width: 20px; min-height: 20px; }
+.sf-land__t { flex: 1; min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/1.25 var(--jakarta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-land__st { position: relative; flex: none; width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 16px; min-height: 16px; }
+.sf-land__st > span { position: absolute; inset: 0; margin: auto; transition: opacity .3s var(--ease), transform .45s var(--ease-out); }
+.sf-land__st .ui-check { opacity: 0; transform: scale(.6); }
+.sf-land__st .ui-dot { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.js .sf-land__row:not(.is-done) .ui-check { opacity: 1; transform: none; }       /* approved: the blue tick */
+.js .sf-land__row:not(.is-done) .ui-dot { opacity: 0; transform: scale(.4); }    /* landed: the green check */
+.sf-land__wire.ui-vline { height: calc(26 * var(--f)); margin: calc(8 * var(--f)) auto; }
+.sf-land__to {
+  display: grid; place-items: center;
+  height: calc(46 * var(--f)); min-height: 38px; padding: 0 calc(14 * var(--f));
+  border-radius: calc(14 * var(--f));
+  background: #fff; color: var(--ui-green-ink);
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .14), 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-18 * var(--f)) rgb(var(--shade) / .4);
+  font: 500 max(11px, calc(13.5 * var(--f)))/1 var(--jakarta);
+  transition: background-color .4s var(--ease), color .4s var(--ease), box-shadow .4s var(--ease), transform .2s var(--ease);
+}
+.sf-land__to > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: calc(8 * var(--f)); white-space: nowrap; transition: opacity .35s var(--ease), transform .5s var(--ease-out); }
+.sf-land__todo svg { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; }
+.sf-land__done img { flex: none; width: calc(22 * var(--f)); height: auto; min-width: 18px; }
+.sf-land__done .ui-dot { width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 15px; min-height: 15px; }
+.sf-land__todo { opacity: 0; transform: translateY(calc(-6 * var(--f))); }
+.js .sf-land:not(.is-s6) .sf-land__to { background: var(--ui-btn); color: #fff; box-shadow: 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-18 * var(--f)) rgb(var(--shade) / .5); }
+.js .sf-land:not(.is-s6) .sf-land__to.is-press { background: #2559D9; transform: scale(.97); }
+.js .sf-land:not(.is-s6) .sf-land__todo { opacity: 1; transform: none; }
+.js .sf-land:not(.is-s6) .sf-land__done { opacity: 0; transform: translateY(calc(6 * var(--f))); }
+
+/* ==========================================================================
+   CONTEXT — the call's evidence on its own; the Opportunity and Contact Role it can inform when they exist
+   ========================================================================== */
+.sf-map { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(40 * var(--f)) calc(36 * var(--f)); }
+.sf-ev { width: calc(420 * var(--f)); max-width: 100%; padding: calc(16 * var(--f)) calc(18 * var(--f)) calc(6 * var(--f)); }
+.sf-ev__list { margin-top: calc(12 * var(--f)); }
+.sf-ev__item { display: flex; align-items: center; gap: calc(10 * var(--f)); min-height: calc(46 * var(--f)); padding: calc(9 * var(--f)) 0; border-top: 1px solid var(--ui-line); }
+.sf-ev__q { flex: 1; min-width: 0; font: 500 max(11.5px, calc(14.5 * var(--f)))/1.35 var(--jakarta); letter-spacing: -.005em; }
+.sf-ev .ui-mark { --mk: var(--acc-rgb); }
+.sf-ev__p { flex: 1; min-width: 0; font: 400 max(10px, calc(12 * var(--f)))/1.35 var(--inter); color: var(--ui-ink-60); }
+.sf-ev__p b { display: block; margin-bottom: calc(1 * var(--f)); font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--jakarta); color: var(--ui-ink); }
+.sf-map__links, .sf-map__recs { width: calc(568 * var(--f)); max-width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(16 * var(--f)); }
+.sf-map__links .ui-vline { height: calc(44 * var(--f)); margin: calc(6 * var(--f)) auto; }
+.sf-rc { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(4 * var(--f)); }
+.sf-rc__rows { margin-top: calc(10 * var(--f)); }
+.sf-rc__rows > div { display: grid; grid-template-columns: calc(56 * var(--f)) minmax(0, 1fr); column-gap: calc(8 * var(--f)); align-items: center; padding: calc(11 * var(--f)) 0; border-top: 1px solid var(--ui-line); }
+.sf-rc__rows dt { font: 400 max(10px, calc(12 * var(--f)))/1.35 var(--inter); color: var(--ui-ink-60); }
+.sf-rc__rows dd { display: flex; align-items: center; gap: calc(8 * var(--f)); min-width: 0; font: 500 max(11.5px, calc(14 * var(--f)))/1.35 var(--jakarta); }
+.sf-rc .ui-cite { margin-left: 0; font-size: max(10px, calc(10.5 * var(--f))); }
+.sf-rc__av { width: calc(20 * var(--f)); height: calc(20 * var(--f)); min-width: 19px; min-height: 19px; }
+.sf-ev .ui-av, .sf-rc__av { font-size: max(10px, calc(10 * var(--f))); }   /* initials stay at the 10px floor */
+
+/* ==========================================================================
+   No JS: the stages are still, so show their finished state
+   ========================================================================== */
+html:not(.js) .sf-flow .ui-check, html:not(.js) .sf-rev .ui-check { background: var(--ui-btn); box-shadow: none; }
+html:not(.js) .sf-flow .ui-check::after, html:not(.js) .sf-rev .ui-check::after { opacity: 1; transform: rotate(45deg); }
+html:not(.js) .sf-flow .ui-sync { background: rgba(20, 192, 112, .12); color: var(--ui-green-ink); }
+html:not(.js) .sf-flow .ui-sync__todo { display: none; }
+html:not(.js) .sf-flow .ui-sync__done { display: inline; }
+html:not(.js) .sf-flow .ui-mark, html:not(.js) .sf-map .ui-mark { background-size: 100% 100%; }
+
+/* ==========================================================================
+   Light palette: white connectors would vanish on the pale stage, so they take
+   the tone's shade, and the light that travels them takes the tone
+   ========================================================================== */
+html[data-palette="light"] .sf-wire::before { border-color: rgb(var(--shade) / .5); }
+html[data-palette="light"] .sf-land__wire.ui-vline,
+html[data-palette="light"] .sf-map__links .ui-vline { border-left-color: rgb(var(--shade) / .5); }
+html[data-palette="light"] .sf-wire i,
+html[data-palette="light"] .sf-land__wire.ui-vline::after,
+html[data-palette="light"] .sf-map__links .ui-vline::after { background: var(--acc); box-shadow: 0 0 calc(10 * var(--f)) rgb(var(--acc-rgb) / .55); }
+
+/* ==========================================================================
+   ≤1180px — real px; the hero becomes a column, connectors turn vertical
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .sf-hero.ph__stage { height: auto; }
+  .sf-flow { flex-direction: column; align-items: stretch; justify-content: flex-start; height: auto; width: 100%; max-width: 480px; margin: 0 auto; padding: 40px 24px 64px; }
+  .sf-node--src, .sf-node--pan, .sf-node--rec { width: auto; }
+  .sf-cap { position: static; margin-bottom: 12px; }
+  .sf-wire { align-self: center; width: 0; height: 48px; }
+  .sf-wire::before { left: -.75px; right: auto; top: 7px; bottom: 7px; border-top: 0; border-left: 1.5px dashed rgba(255, 255, 255, .9); }
+  .sf-wire i { left: 0; top: 7px; }
+  .js [data-seq] .sf-wire.is-go i { animation-name: sf-run-y; }
+  .sf-flow .stage__label { left: 24px; bottom: 24px; }
+
+  .sf-c1.cell__viz, .sf-c2.cell__viz, .sf-c3.cell__viz { height: auto; min-height: 280px; }
+  .sf-land { max-width: 300px; }
+
+  .sf-ctx.ctx__stage { display: flex; flex-direction: column; justify-content: center; }
+  .sf-map { height: auto; padding: 40px 24px; }
+}
+
+/* ≤780px — phone: the context records stack, their side-by-side connectors step aside */
+@media (max-width: 780px) {
+  .sf-flow { padding: 28px 14px 60px; }
+  .sf-flow .stage__label { left: 16px; bottom: 22px; }
+  .sf-c1.cell__viz, .sf-c2.cell__viz, .sf-c3.cell__viz { padding: 22px 14px; }
+  .sf-rev__q { margin-right: 0; }
+  .sf-map { padding: 28px 14px; }
+  .sf-map__links { display: none; }
+  .sf-map__recs { grid-template-columns: minmax(0, 1fr); row-gap: 12px; margin-top: 14px; }
+}
+
+/* ==========================================================================
+   Reduced motion — site.js shows the final state at once; nothing moves
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .sf-wire i, .sf-det__scan { display: none; }
+  .sf-src__bar i, .sf-pan .ui-btn, .sf-pan__grp .ui-check, .sf-val, .sf-val__v > span, .sf-val__ok, .sf-rec .ui-sync,
+  .sf-det__val, .sf-det__flag, .sf-rev__field, .sf-land__st > span, .sf-land__to, .sf-land__to > span {
+    transition: none !important; animation: none !important;
+  }
+}
