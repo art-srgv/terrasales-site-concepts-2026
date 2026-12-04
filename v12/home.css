@@ -1,0 +1,516 @@
+/* ==========================================================================
+   TerraSales — homepage sections 3 to 6.
+   Three product blocks of one family, each composed in its own way, all with
+   white fragments of the app sitting on the paper:
+   · Buyer Truth (#buyer-evidence, .bt): the call's fragments straight on the
+     paper at the left, the four facets as a column at the right;
+   · Revenue Context + Terra Agent (#revenue-context, .rc): the headline in the
+     middle, then one deal as a workflow read left to right: the calls (01) build
+     Revenue Context (02), the core, on the pillar's stage; Terra Agent (03)
+     answers from it, and the rows it cites light up;
+   · CRM Accuracy (#salesforce, .sfb): one light panel holding the copy and the
+     governed update (.sfl): the update in front, its source quote and the
+     synced record tucked behind it, three steps under them that fill in turn.
+   Then the revenue team (#who-its-for, .tm): the buyer's words, a line to each role, what each one sees.
+   Colour comes only from the palette tokens in site.css (--acc, --acc-ink,
+   --acc-rgb, --shade, --band, --band-img, --on-band …). Fragments: ui.css;
+   steps and tabs: site.js. Sizes: N * var(--f); ≤1180px real px.
+   ========================================================================== */
+
+/* connectors on the paper: a dashed line in the pillar's ink, and a dot of it travels down */
+#buyer-evidence .ui-vline {
+  border-left-color: rgb(var(--acc-rgb) / .85);
+  border-left-color: color-mix(in srgb, var(--acc-ink) 50%, transparent);
+}
+#buyer-evidence .ui-vline::after {
+  background: var(--acc-ink);
+  box-shadow: 0 0 0 calc(3 * var(--f)) rgb(var(--acc-rgb) / .3);
+}
+
+/* ==========================================================================
+   BUYER TRUTH — one call, four facets, on one screen. Wide screens: the copy and
+   the four facets in one column at the left, the call at the right from the top,
+   straight on the paper (stage--bare), so no empty paper sits above it.
+   ========================================================================== */
+#buyer-evidence .tabs { margin-top: 0; }
+@media (min-width: 1181px) {
+  #buyer-evidence .tabs { grid-template-columns: calc(480 * var(--f)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: calc(64 * var(--f)); align-items: start; }
+  #buyer-evidence .bt__head { grid-column: 1; grid-row: 1; }
+  #buyer-evidence .tabs__list { grid-column: 1; grid-row: 2; justify-content: flex-start; margin-top: calc(36 * var(--f)); }
+  #buyer-evidence .tab { padding: calc(16 * var(--f)) 0 calc(18 * var(--f)); }
+  #buyer-evidence .tabs__stage { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; height: auto; min-height: calc(560 * var(--f)); }
+  #buyer-evidence .panel { padding: calc(4 * var(--f)) 0 0; align-items: center; justify-content: flex-start; }   /* the call starts level with the headline */
+}
+#buyer-evidence .panel:focus-visible { outline-offset: calc(10 * var(--f)); border-radius: calc(18 * var(--f)); }
+
+.bt { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: calc(640 * var(--f)); }
+.bt .ui-meet { align-self: center; }
+.bt__card { position: relative; z-index: 1; }
+.bt__seg { display: inline-flex; gap: calc(2 * var(--f)); padding: calc(3 * var(--f)); border-radius: calc(9 * var(--f)); background: var(--ui-fill); font: 500 max(10px, calc(11 * var(--f)))/1 var(--ui-font); color: var(--ui-ink-60); }
+.bt__seg span { padding: calc(5 * var(--f)) calc(8 * var(--f)); border-radius: calc(6 * var(--f)); }
+.bt__seg .is-on { background: #fff; color: var(--ui-ink); box-shadow: 0 1px 2px rgba(9, 9, 11, .08); }
+
+/* 01 · the call's deal events on the timeline; a light sweeps through the call and each event lands as it passes */
+.bt .ui-tl__plot { height: calc(150 * var(--f)); }
+.bt .ui-tl__lanes { grid-template-rows: repeat(3, calc(50 * var(--f))); font-size: max(10px, calc(11 * var(--f))); }
+.bt .ui-tl__plot { background:
+  linear-gradient(var(--ui-line), var(--ui-line)) 0 calc(50 * var(--f)) / 100% 1px no-repeat,
+  linear-gradient(var(--ui-line), var(--ui-line)) 0 calc(100 * var(--f)) / 100% 1px no-repeat; }
+.bt .ui-ev { top: var(--y); left: var(--x); }
+.bt .ui-ev__l, .bt .ui-tl__axis { font-size: max(10px, calc(10.5 * var(--f))); }   /* event names and minutes stay readable at 1280–1440 */
+.bt .ui-ev__l { top: calc(100% + 2 * var(--f)); line-height: 1; }   /* the 10 px names clear the lane lines */
+.bt .ui-ev--up .ui-ev__l { top: auto; bottom: calc(100% + 3 * var(--f)); }
+.bt .ui-ev--end .ui-ev__l { left: auto; right: calc(-6 * var(--f)); }
+.bt .ui-ev--start .ui-ev__l { left: calc(-6 * var(--f)); }
+.js .bt .ui-ev .ui-dot { transform: scale(.4); opacity: 0; transition: transform .5s var(--ease-out), opacity .3s var(--ease); }
+.js .bt .ui-ev__l { opacity: 0; transition: opacity .5s var(--ease) .1s; }
+.js .bt .ui-ev.is-on .ui-dot { transform: none; opacity: 1; }
+.js .bt .ui-ev.is-on .ui-ev__l { opacity: 1; }
+.bt .ui-tl__head { transition: none; }
+.bt.is-s2 .ui-tl__head { opacity: .8; left: 100%; transition: left 2.9s linear .25s, opacity .3s var(--ease); }
+.bt.is-s10 .ui-tl__head { opacity: 0; transition: opacity .5s var(--ease); }
+/* the event badges as in the app: a filled circle in the lane's colour, the event type's glyph in white */
+.bt .ui-ev .ui-dot { width: calc(18 * var(--f)); height: calc(18 * var(--f)); }
+.bt .ui-ev .ui-dot svg { width: 62%; height: 62%; }
+.bt .ui-ev--focus .ui-dot { transition: transform .5s var(--ease-out), opacity .3s var(--ease), box-shadow .45s var(--ease); }
+.bt.is-s10 .ui-ev--focus .ui-dot { box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(20, 192, 112, .4); }   /* the event the card below opens */
+.bt__event { position: relative; z-index: 2; width: calc(300 * var(--f)); margin: calc(-12 * var(--f)) calc(-36 * var(--f)) 0 auto; align-self: flex-end; }
+.bt__card:has(+ .bt__event) { padding-bottom: calc(22 * var(--f)); }
+.bt__event .ui-pill { height: calc(20 * var(--f)); }
+.bt__event-title { margin-top: calc(10 * var(--f)); font: 500 max(11.5px, calc(14.5 * var(--f)))/1.3 var(--ui-font); }
+.bt__event-text { margin-top: calc(5 * var(--f)); font: 400 max(10.5px, calc(12.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-60); }
+.bt__event-foot { display: flex; justify-content: space-between; align-items: center; margin-top: calc(10 * var(--f)); }
+
+/* 02 · MEDDPICC letters fill in from the evidence */
+.bt .ui-lts { margin-top: calc(14 * var(--f)); padding-bottom: calc(14 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.bt__sigs { margin-top: calc(4 * var(--f)); }
+.bt .ui-sig .ui-time { margin-left: auto; }
+.bt .ui-sig__title { width: 100%; }
+
+/* 03 · people */
+.bt__people { margin-top: calc(8 * var(--f)); }
+
+/* 04 · next best action + next steps */
+.bt__nba { width: 100%; }
+.bt__steps { margin-top: calc(12 * var(--f)); }
+
+/* ==========================================================================
+   REVENUE CONTEXT + TERRA AGENT — one deal as a workflow, left to right: the calls (01)
+   build Revenue Context (02), the core, set on the pillar's stage; Terra Agent (03) answers
+   from it. The context is grouped exactly as the copy says. Lines are thin and dashed, as in
+   the revenue team section; colour only on the stage and on what is lit.
+   ========================================================================== */
+#revenue-context .sec__head--center .lead { max-width: calc(760 * var(--f)); text-wrap: balance; }
+.rc-box { margin-top: calc(40 * var(--f)); }   /* no container here: the page's --f is read against the body's width (cqw), a container would shrink it */
+.rc {
+  display: grid;
+  grid-template-columns: calc(272 * var(--f)) calc(52 * var(--f)) calc(448 * var(--f)) calc(52 * var(--f)) calc(376 * var(--f));
+  grid-template-rows: auto minmax(calc(376 * var(--f)), auto);   /* the wires are drawn for this row: 376 high, centre at 188 */
+  row-gap: calc(12 * var(--f));
+  align-items: center;
+}
+.rc__kick--1 { grid-area: 1 / 1; }
+.rc__calls   { grid-area: 2 / 1; }
+.rc__wires--in  { grid-area: 2 / 2; }
+.rc__kick--2 { grid-area: 1 / 3; }
+.rc__core    { grid-area: 2 / 3; }
+.rc__wires--out { grid-area: 2 / 4; }
+.rc__kick--3 { grid-area: 1 / 5; }
+.rc__agent   { grid-area: 2 / 5; }
+
+/* the step names: a number that fills when its step runs, then the words */
+.rc__kick { display: flex; align-items: center; gap: calc(8 * var(--f)); font: 600 max(10px, calc(10.5 * var(--f)))/1.25 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-60); white-space: nowrap; }
+.rc__n { display: inline-grid; place-items: center; min-width: calc(30 * var(--f)); height: calc(22 * var(--f)); min-height: 18px; padding: 0 calc(7 * var(--f)); border-radius: 99px; background: rgba(19, 22, 26, .07); color: var(--ink-60); font: 600 max(10px, calc(11 * var(--f)))/1 var(--inter); font-variant-numeric: tabular-nums; letter-spacing: .02em; transition: background-color .4s var(--ease), color .4s var(--ease); }
+.rc.is-s1 .rc__kick--1 .rc__n, .rc.is-s5 .rc__kick--2 .rc__n, .rc.is-s8 .rc__kick--3 .rc__n, html:not(.js) .rc__n { background: var(--acc-ink); color: #fff; }
+
+/* 01 · the calls: one height each, so the wires meet their middles */
+.rc__calls { display: grid; row-gap: calc(14 * var(--f)); }
+.rc__calls .ui-meet { height: calc(52 * var(--f)); padding-top: 0; padding-bottom: 0; }
+
+/* the wires: dashed on the paper, lit in the pillar's tone when their step runs; a light runs along them */
+.rc__wires { align-self: center; display: block; width: 100%; height: calc(376 * var(--f)); overflow: visible; }   /* drawn 376 high: centred in a taller row, its ends still meet the calls' middles */
+.rc__wire { fill: none; stroke: rgba(19, 22, 26, .24); stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; transition: stroke .45s var(--ease); }
+.rc.is-s4 .rc__wires--in .rc__wire, .rc.is-s8 .rc__wires--out .rc__wire, html:not(.js) .rc__wire { stroke: rgb(var(--acc-rgb) / .9); }
+.rc__run { fill: none; stroke: var(--acc-ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .04 1.3; stroke-dashoffset: .04; opacity: 0; }
+.rc__run.is-run { animation: tm-run .9s var(--ease) var(--d, 0s) forwards; }
+
+/* 02 · the core: the pillar's stage, as under the other sections' fragments; a dot where each wire lands */
+.rc__core { position: relative; align-self: stretch; display: grid; align-content: center; padding: calc(20 * var(--f)); border-radius: calc(24 * var(--f)); background-color: var(--card); background-image: var(--card-img, none); }
+.rc__core::before, .rc__core::after {
+  content: ""; position: absolute; z-index: 1; top: 50%;
+  width: calc(9 * var(--f)); height: calc(9 * var(--f)); min-width: 7px; min-height: 7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(19, 22, 26, .24);
+  transform: translate(-50%, -50%);
+  transition: background-color .4s var(--ease) .75s, box-shadow .4s var(--ease) .75s;
+}
+.rc__core::before { left: 0; }
+.rc__core::after { left: 100%; }
+.rc.is-s4 .rc__core::before, .rc.is-s8 .rc__core::after, html:not(.js) .rc__core::before, html:not(.js) .rc__core::after { background: var(--acc-ink); box-shadow: 0 0 0 2px #fff; }
+
+.rc__ctx { overflow: hidden; }
+.rc__ctx .ui-hd { padding: calc(13 * var(--f)) calc(16 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.rc__grp { padding: calc(10 * var(--f)) calc(16 * var(--f)) calc(11 * var(--f)); }
+.rc__grp + .rc__grp { border-top: 1px solid var(--ui-line); }
+.rc__lbl { font: 600 max(10px, calc(10.5 * var(--f)))/1.3 var(--ui-text); letter-spacing: .06em; text-transform: uppercase; color: var(--ui-ink-45); }
+.rc__rows { display: grid; row-gap: calc(2 * var(--f)); margin-top: calc(5 * var(--f)); }
+.rc__row {
+  display: flex; align-items: center; gap: calc(9 * var(--f));
+  min-height: calc(30 * var(--f)); margin: 0 calc(-8 * var(--f)); padding: calc(3 * var(--f)) calc(8 * var(--f));
+  border-radius: calc(8 * var(--f));
+  transition: background-color .45s var(--ease), box-shadow .45s var(--ease);
+}
+.rc__t { flex: 1; min-width: 0; font: 400 max(11px, calc(13 * var(--f)))/1.4 var(--ui-text); color: var(--ui-ink); }
+.rc__t b { font-weight: 500; }
+.rc__was { color: var(--ui-ink-45); }
+.rc__k { flex: none; width: calc(104 * var(--f)); font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.rc__row .ui-time, .rc__row .ui-pill { margin-left: auto; }
+/* the rows Terra Agent's answer cites: a light tint in the tone of its cites */
+.rc__row.is-hot, html:not(.js) .rc__row[data-add~="is-hot"] { background: rgb(var(--acc-rgb) / .14); box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / .45); }
+
+/* 03 · Terra Agent: the question, the context it read, the answer with its cites, the next step */
+.rc__agent .ui-chat__hd { padding: calc(13 * var(--f)) calc(16 * var(--f)); }
+.rc__agent .ui-chat__body { gap: calc(12 * var(--f)); padding: calc(16 * var(--f)); }
+.rc__agent .ui-msg-user { min-height: calc(39 * var(--f)); transition: opacity .4s var(--ease); }
+.js .rc:not(.is-s8) .rc__agent .ui-msg-user { opacity: 0; }   /* no empty bubble before the question is typed */
+.rc__step { display: flex; align-items: center; gap: calc(7 * var(--f)); font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.rc__step svg { flex: none; width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px; color: var(--ui-green); }
+.rc__step .ui-think { margin-left: calc(2 * var(--f)); transition: opacity .3s var(--ease); }
+.rc.is-s10 .rc__step .ui-think, html:not(.js) .rc__step .ui-think { opacity: 0; }
+.rc__next { padding: calc(10 * var(--f)) calc(12 * var(--f)) calc(11 * var(--f)); border-radius: calc(12 * var(--f)); background: rgb(var(--acc-rgb) / .1); box-shadow: inset 0 0 0 1px rgb(var(--acc-rgb) / .35); }
+.rc__next-k { display: flex; align-items: center; gap: calc(6 * var(--f)); font: 600 max(10px, calc(10.5 * var(--f)))/1.3 var(--ui-text); letter-spacing: .06em; text-transform: uppercase; color: var(--acc-ink); }
+.rc__next-k svg { flex: none; width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px; }
+.rc__next-t { margin-top: calc(4 * var(--f)); font: 500 max(11px, calc(13.5 * var(--f)))/1.4 var(--ui-font); color: var(--ui-ink); }
+
+/* ==========================================================================
+   CRM ACCURACY — one light panel (.band: palette tokens, text in --on-band):
+   the copy on top; under it the update in front, its source quote tucked behind
+   it at the left (level with the Stage change) and the synced record behind it
+   at the right (level with the Sync button); under them the three steps, whose
+   lines fill in turn as the update moves on (data-at on each caption)
+   ========================================================================== */
+.sfb { padding: calc(64 * var(--f)) calc(56 * var(--f)) calc(60 * var(--f)); }
+.sfb__head { max-width: calc(700 * var(--f)); }   /* headline, lead and button in one column on the left */
+.sfb .h2 { font-size: calc(42 * var(--f)); }
+.sfb .lead { margin-top: calc(22 * var(--f)); max-width: calc(640 * var(--f)); }
+.sfb .sec__cta { margin-top: calc(24 * var(--f)); }
+
+.sfl {
+  --sfl-ink: var(--acc-ink);                     /* the steps' fill and the moving light: the pillar's ink … */
+  --sfl-tuck: calc(30 * var(--f));               /* how far the quote and the record slide under the update */
+  display: grid; margin-top: calc(56 * var(--f));
+  grid-template-columns: minmax(0, 1.08fr) calc(64 * var(--f)) minmax(0, .84fr) calc(64 * var(--f)) minmax(0, 1.08fr);
+  align-items: start; row-gap: calc(44 * var(--f));
+}
+html[data-palette="deep"] .sfl { --sfl-ink: var(--on-band); }   /* … white on the deep panel, where the ink would vanish */
+
+/* row 1: the update in front, its evidence and its result tucked behind it */
+.sfl__quote { grid-area: 1 / 1 / 2 / 2; z-index: 1; width: auto; margin: calc(30 * var(--f)) calc(-1 * var(--sfl-tuck)) 0 0; }
+.sfl__upd   { grid-area: 1 / 2 / 2 / 5; z-index: 2; }
+.sfl__rec   { grid-area: 1 / 5 / 2 / 6; z-index: 1; width: auto; margin: calc(104 * var(--f)) 0 0 calc(-1 * var(--sfl-tuck)); }
+/* row 2: the three steps, joined by the links */
+.sfl__cap--1  { grid-area: 2 / 1; }
+.sfl__link--1 { grid-area: 2 / 2; }
+.sfl__cap--2  { grid-area: 2 / 3; }
+.sfl__link--2 { grid-area: 2 / 4; }
+.sfl__cap--3  { grid-area: 2 / 5; }
+
+/* a step: its line (filled once the step is done), then the words */
+.sfl__cap { position: relative; padding-top: calc(18 * var(--f)); }
+.sfl__cap::before, .sfl__cap::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; }
+.sfl__cap::before { background: var(--on-band); opacity: .16; }
+.sfl__cap::after { background: var(--sfl-ink); transform-origin: 0 50%; transition: transform .9s var(--ease-out); }
+.js .sfl__cap::after { transform: scaleX(0); }
+.js .sfl__cap.is-on::after { transform: none; }
+.sfl__kick { display: flex; align-items: center; gap: calc(8 * var(--f)); font: 600 max(10px, calc(10.5 * var(--f)))/1.25 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--on-band-soft); }
+@media (min-width: 1181px) { .sfl__cap--2 .sfl__kick { white-space: nowrap; } }   /* the middle kicker keeps one line, so the three steps stay level */
+.sfl__n, .sfl__mk { display: inline-grid; place-items: center; min-width: calc(30 * var(--f)); height: calc(22 * var(--f)); min-height: 18px; padding: 0 calc(7 * var(--f)); border-radius: 99px; font: 600 max(10px, calc(11 * var(--f)))/1 var(--inter); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.sfl__n { background: var(--sfl-ink); color: #fff; }
+html[data-palette="deep"] .sfl__n { color: var(--acc-ink); }
+.sfl__mk { position: absolute; z-index: 4; left: calc(-11 * var(--f)); top: calc(-11 * var(--f)); background: #fff; color: var(--acc-ink); box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .32), 0 calc(8 * var(--f)) calc(16 * var(--f)) calc(-8 * var(--f)) rgb(var(--shade) / .5); transition: background-color .4s var(--ease), color .4s var(--ease); }
+.sfl__mk.is-on, html:not(.js) .sfl__mk { background: var(--acc-ink); color: #fff; box-shadow: 0 0 0 2px #fff, 0 calc(8 * var(--f)) calc(16 * var(--f)) calc(-8 * var(--f)) rgb(var(--shade) / .5); }
+.sfl__quote, .sfl__upd, .sfl__rec { position: relative; }
+.sfl__rec .sfl__mk { left: calc(var(--sfl-tuck) + 8 * var(--f)); }   /* the record slides under the update (which paints above it): its number sits wholly on the part that shows */
+.sfl__title { margin-top: calc(7 * var(--f)); font: 500 max(11.5px, calc(15 * var(--f)))/1.3 var(--jakarta); color: var(--on-band); }
+.sfl__sub { margin-top: calc(3 * var(--f)); font: 400 max(10.5px, calc(13 * var(--f)))/1.4 var(--inter); color: var(--on-band-soft); }
+
+/* the link between two steps: a dashed line level with the steps' lines, an arrowhead, a light that runs along it */
+.sfl__link { position: relative; align-self: start; height: 2px; color: var(--sfl-ink); transition: color .4s var(--ease); }
+.js .sfl__link:not(.is-go) { color: var(--on-band-mute); }
+.sfl__link::before { content: ""; position: absolute; left: calc(10 * var(--f)); right: calc(12 * var(--f)); top: 50%; margin-top: -.75px; border-top: 1.5px dashed currentColor; }
+.sfl__link svg { position: absolute; right: calc(5 * var(--f)); top: 50%; width: calc(8 * var(--f)); height: calc(12 * var(--f)); min-width: 6px; min-height: 9px; transform: translateY(-50%); }
+.sfl__link::after {
+  content: ""; position: absolute; left: calc(10 * var(--f)); top: 50%;
+  width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%; background: var(--sfl-ink); box-shadow: 0 0 calc(8 * var(--f)) var(--sfl-ink);
+  transform: translate(-50%, -50%); opacity: 0;
+}
+.js .sfl__link.is-go::after { animation: sfl-run .9s var(--ease) forwards; }
+@keyframes sfl-run { 0% { left: calc(10 * var(--f)); opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 12 * var(--f)); opacity: 0; } }
+@keyframes sfl-drop { 0% { top: 6px; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: calc(100% - 10px); opacity: 0; } }
+
+/* the fragments: the quote and the record keep their words clear of the strip that slides under the update */
+.sfl__quote { padding: calc(13 * var(--f)) calc(16 * var(--f) + var(--sfl-tuck)) calc(14 * var(--f)) calc(16 * var(--f)); }
+.sfl__quote p { margin-top: calc(8 * var(--f)); font: 500 max(12px, calc(15.5 * var(--f)))/1.35 var(--ui-font); letter-spacing: -.005em; }
+.sfl__quote .ui-hd__meta { white-space: normal; }
+.sfl__upd .ui-rows { margin-top: calc(6 * var(--f)); }
+.sfl__upd .ui-rows dt { width: calc(78 * var(--f)); }
+.sfl__upd .ui-btn { margin: calc(4 * var(--f)) 0 calc(8 * var(--f)); }
+.sfl__rec { padding: calc(13 * var(--f)) calc(14 * var(--f)) calc(6 * var(--f)) calc(14 * var(--f) + var(--sfl-tuck)); }
+.sfl__rec .ui-rows dt { width: calc(76 * var(--f)); }
+.js .sfl .sfl__upd { transition: opacity .55s var(--ease), transform .8s var(--ease-out), box-shadow .4s var(--ease); }
+.sfl .is-lit, html:not(.js) .sfl__upd { box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .55), 0 calc(22 * var(--f)) calc(46 * var(--f)) calc(-22 * var(--f)) rgb(var(--shade) / .4); }   /* lit: a thin ring in the pillar tone */
+html:not(.js) .sfl .ui-sync[data-add~="is-done"] { background: rgba(20, 192, 112, .12); color: var(--ui-green-ink); }   /* no script: the final, synced state */
+html:not(.js) .sfl .ui-sync[data-add~="is-done"] .ui-sync__todo { display: none; }
+html:not(.js) .sfl .ui-sync[data-add~="is-done"] .ui-sync__done { display: inline; }
+
+/* ==========================================================================
+   BUILT FOR THE REVENUE TEAM (.tm) — the buyer's words at the top, a dashed line from them to each role on
+   the seller's side, and what each role sees in the product, on its pillar's panel. The same 31:12 on every
+   fragment. The spotlight (script.js): a light runs down one line, then that role's fragment rings.
+   ========================================================================== */
+.tm { position: relative; margin-top: calc(48 * var(--f)); }
+.tm__src {                                       /* neutral: the evidence belongs to no pillar */
+  --acc-rgb: 19 22 26; --shade: 19 22 26;
+  width: calc(520 * var(--f)); margin: 0 auto;
+  padding: calc(16 * var(--f)) calc(18 * var(--f)) calc(14 * var(--f));
+}
+.tm__src::after {                                /* where the three lines start */
+  content: ""; position: absolute; left: 50%; bottom: 0;
+  width: calc(9 * var(--f)); height: calc(9 * var(--f)); min-width: 7px; min-height: 7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(19, 22, 26, .3);
+  transform: translate(-50%, 50%);
+}
+.tm__quote { margin-top: calc(12 * var(--f)); font: 500 calc(18 * var(--f))/1.4 var(--ui-font); letter-spacing: -.01em; }
+.tm__by {
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  margin-top: calc(12 * var(--f)); padding-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line);
+  font: 500 max(11px, calc(12.5 * var(--f)))/1.2 var(--ui-text); color: var(--ui-ink-70);
+}
+.tm__by .ui-pill { margin-left: auto; }
+
+.tm__wires { display: block; width: 100%; height: calc(72 * var(--f)); overflow: visible; }
+.tm__wire { fill: none; stroke: rgba(19, 22, 26, .24); stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; transition: stroke .45s var(--ease); }
+.tm__wire.is-spot { stroke: rgb(var(--acc-rgb) / .9); }
+/* the light: one short dash of a path measured as 1, run from before its start to past its end */
+.tm__run { fill: none; stroke: var(--acc-ink); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .04 1.3; stroke-dashoffset: .04; opacity: 0; }
+.tm__run.is-run { animation: tm-run .9s var(--ease) forwards; }
+@keyframes tm-run { 0% { stroke-dashoffset: .04; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+
+.tm__roles { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(24 * var(--f)); }
+.tm__stage {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+  height: calc(176 * var(--f)); padding: 0 calc(26 * var(--f));
+  border-radius: calc(24 * var(--f));
+  background-color: var(--card); background-image: var(--card-img, none); background-size: cover; background-position: center;
+}
+.tm__stage::before {                             /* where the line lands: it takes the role's ink when the light arrives */
+  content: ""; position: absolute; z-index: 1; left: 50%; top: 0;
+  width: calc(9 * var(--f)); height: calc(9 * var(--f)); min-width: 7px; min-height: 7px;
+  border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(19, 22, 26, .3);
+  transform: translate(-50%, -50%);
+  transition: background-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+.tm__role.is-spot .tm__stage::before { background: var(--acc-ink); box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgb(var(--acc-rgb) / .35); transition-delay: .75s; }
+.tm__ui { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(13 * var(--f)); transition: box-shadow .45s var(--ease), transform .6s var(--ease-out); }
+.tm__role.is-spot .tm__ui {                      /* reached: a thin ring in the role's tone, as the lit cards of sections 5 and 6, and a lift */
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .7), 0 calc(24 * var(--f)) calc(46 * var(--f)) calc(-20 * var(--f)) rgb(var(--shade) / .55);
+  transform: translateY(calc(-4 * var(--f)));
+  transition-delay: .75s;
+}
+.tm__res { display: flex; align-items: center; gap: calc(10 * var(--f)); margin-top: calc(12 * var(--f)); padding-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line); }
+.tm__res-t { min-width: 0; font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm__who { display: flex; align-items: center; gap: calc(12 * var(--f)); margin-top: calc(20 * var(--f)); }
+.tm__av {
+  flex: none; width: calc(40 * var(--f)); height: calc(40 * var(--f)); min-width: 34px; min-height: 34px;
+  border-radius: 50%; object-fit: cover; object-position: 50% 24%;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px rgb(var(--acc-rgb) / .8);
+}
+.tm__name { display: flex; flex-direction: column; gap: calc(2 * var(--f)); font: 600 calc(15 * var(--f))/1.3 var(--jakarta); letter-spacing: -.005em; }
+.tm__name span { font: 400 max(11px, calc(13 * var(--f)))/1.3 var(--inter); letter-spacing: 0; color: var(--ink-50); }
+.tm__title { margin-top: calc(14 * var(--f)); max-width: calc(320 * var(--f)); font: 500 calc(21 * var(--f))/1.3 var(--jakarta); letter-spacing: -.01em; text-wrap: balance; }
+.tm__text { margin-top: calc(8 * var(--f)); max-width: calc(360 * var(--f)); font: 400 calc(15 * var(--f))/1.5 var(--inter); color: var(--ink-60); text-wrap: pretty; }
+
+/* ==========================================================================
+   INTEGRATIONS — the web meetings in, Salesforce out, TerraSales in the middle.
+   One row read as the data moves; the links light in TerraSales blue as the row plays.
+   ========================================================================== */
+.ig {
+  display: grid; margin-top: calc(52 * var(--f));
+  grid-template-columns: auto minmax(calc(56 * var(--f)), 1fr) auto minmax(calc(56 * var(--f)), 1fr) auto;
+  column-gap: calc(20 * var(--f)); row-gap: calc(12 * var(--f));
+  align-items: center; justify-items: center;
+}
+.ig__label--in  { grid-area: 1 / 1; }
+.ig__tiles--in  { grid-area: 2 / 1; }
+.ig__cap--in    { grid-area: 3 / 1; }
+.ig__link--1    { grid-area: 2 / 2; }
+.ig__hub        { grid-area: 2 / 3; }
+.ig__cap--hub   { grid-area: 3 / 3; }
+.ig__link--2    { grid-area: 2 / 4; }
+.ig__label--out { grid-area: 1 / 5; }
+.ig__tiles--out { grid-area: 2 / 5; }
+.ig__cap--out   { grid-area: 3 / 5; }
+
+.ig__label { font: 600 max(10px, calc(11 * var(--f)))/1 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-50); }
+.ig__cap { font: 400 calc(14 * var(--f))/1.4 var(--inter); color: var(--ink-60); text-align: center; }
+.ig__tiles { display: flex; gap: calc(12 * var(--f)); }
+.ig__tile {
+  display: inline-flex; align-items: center; gap: calc(9 * var(--f));
+  height: calc(60 * var(--f)); padding: 0 calc(22 * var(--f));
+  border-radius: calc(16 * var(--f)); background: #fff;
+  box-shadow: 0 0 0 1px rgba(19, 22, 26, .06), 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-20 * var(--f)) rgba(19, 22, 26, .22);
+  font: 500 calc(16 * var(--f))/1 var(--jakarta); color: var(--ink); white-space: nowrap;
+}
+.ig__tile img { height: calc(24 * var(--f)); width: auto; }
+.ig__tile img.is-word { height: calc(18 * var(--f)); }
+/* the hub: TerraSales, a step larger, held in a thin ring of its blue */
+.ig__hub {
+  display: inline-flex; align-items: center; gap: calc(10 * var(--f));
+  height: calc(72 * var(--f)); padding: 0 calc(26 * var(--f)) 0 calc(22 * var(--f));
+  border-radius: calc(20 * var(--f)); background: #fff;
+  box-shadow: 0 0 0 1px rgb(61 121 255 / .35), 0 0 0 calc(6 * var(--f)) rgb(61 121 255 / .08), 0 calc(18 * var(--f)) calc(36 * var(--f)) calc(-20 * var(--f)) rgb(34 76 178 / .35);
+  font: 600 calc(19 * var(--f))/1 var(--jakarta); color: var(--ink); white-space: nowrap;
+}
+.ig__hub img { width: calc(30 * var(--f)); height: calc(30 * var(--f)); }
+/* a link: a dashed line and its arrowhead; a dot of light runs along it when the row plays */
+.ig__link { position: relative; justify-self: stretch; height: calc(12 * var(--f)); color: rgba(19, 22, 26, .3); transition: color .4s var(--ease); }
+.ig__link::before { content: ""; position: absolute; left: 0; right: calc(3 * var(--f)); top: 50%; border-top: 1.5px dashed currentColor; transform: translateY(-50%); }
+.ig__link svg { position: absolute; right: -1px; top: 0; width: calc(8 * var(--f)); height: 100%; }
+.ig__link::after { content: ""; position: absolute; left: 0; top: 50%; width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 calc(3 * var(--f)) rgb(61 121 255 / .25); transform: translateY(-50%); opacity: 0; }
+.ig__link.is-go, html:not(.js) .ig__link { color: rgb(61 121 255 / .85); }
+.js .ig__link.is-go::after { animation: ig-run 1.4s var(--ease) .1s both; }
+@keyframes ig-run { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+
+/* ==========================================================================
+   ≤1180: real px; the tabs sit above the call, the rail and the panel stack
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .bt { max-width: 560px; }
+  #buyer-evidence .bt__head { margin-bottom: 16px; }   /* then the facets, then the call */
+  #buyer-evidence .tabs__stage { min-height: 0; }
+  #buyer-evidence .panel { padding: 16px 0 0; }
+  .bt__event { width: min(280px, 80%); margin: -12px 0 0 auto; }   /* overlaps the card, clears the minutes */
+
+  /* the workflow keeps its five columns, scaled to the column it has (the wrap is narrower than 1200 here) */
+  .rc-box { margin-top: 44px; container-type: inline-size; }
+  .rc { --f: calc(100cqi / 1200); }
+
+  .sfb { padding: 48px clamp(20px, 4vw, 44px) 44px; }
+  .sfb .h2 { font-size: clamp(32px, 2.4vw + 16px, 42px); }
+  .sfb .lead { margin-top: 20px; max-width: 640px; }
+  /* the steps one under another: a caption beside each card, the links turn downwards, nothing tucks under the update */
+  .sfl { grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; row-gap: 0; max-width: 780px; margin: 44px auto 0; }
+  .sfl__cap--1 { grid-area: 1 / 1; }
+  .sfl__quote  { grid-area: 1 / 2; }
+  .sfl__link--1 { grid-area: 2 / 2; }
+  .sfl__cap--2 { grid-area: 3 / 1; }
+  .sfl__upd    { grid-area: 3 / 2; }
+  .sfl__link--2 { grid-area: 4 / 2; }
+  .sfl__cap--3 { grid-area: 5 / 1; }
+  .sfl__rec    { grid-area: 5 / 2; }
+  .sfl__quote, .sfl__rec { z-index: auto; margin: 0; }
+  .sfl__rec .sfl__mk { left: -11px; }
+  .sfl__quote { padding: 13px 16px 14px; }
+  .sfl__rec { padding: 13px 14px 6px; }
+  .sfl__cap { padding-top: 14px; }
+  .sfl__link { height: 40px; }
+  .sfl__link::before { left: 50%; right: auto; top: 6px; bottom: 10px; margin-top: 0; border-top: 0; border-left: 1.5px dashed currentColor; }
+  .sfl__link svg { left: 50%; right: auto; top: auto; bottom: 1px; transform: translateX(-50%) rotate(90deg); }
+  .sfl__link::after { left: 50%; top: 6px; }
+  .js .sfl__link.is-go::after { animation-name: sfl-drop; }
+  .sfl__upd .ui-rows dt { width: 96px; }
+
+  /* integrations: the same row, a size down */
+  .ig { margin-top: 40px; column-gap: 14px; }
+  .ig__tiles { gap: 10px; }
+  .ig__tile { height: 52px; padding: 0 16px; font-size: 15px; }
+  .ig__tile img { height: 22px; }
+  .ig__tile img.is-word { height: 16px; }
+  .ig__hub { height: 62px; padding: 0 22px 0 18px; font-size: 17px; }
+  .ig__hub img { width: 26px; height: 26px; }
+  .ig__cap { font-size: 13px; }
+
+  /* the revenue team: three columns still; the fragment titles may take two lines */
+  .tm { margin-top: 40px; }
+  .tm__src { width: min(520px, 100%); }
+  .tm__wires { height: 64px; }
+  .tm__roles { column-gap: 16px; }
+  .tm__stage { height: 172px; padding: 0 18px; }
+  .tm .ui-hd__title { white-space: normal; text-wrap: balance; }
+  .tm .ui-hd__meta, .tm__res-t { white-space: normal; }   /* narrow cards: the lines wrap rather than end in an ellipsis */
+  .tm__title, .tm__text { max-width: none; }
+}
+/* three columns get narrow: the calls stack inside the rail, the titles step down a size */
+@media (max-width: 999px) {
+  /* the workflow stacks: the calls, then the context, then the answer, a short dashed line between them */
+  .rc { --f: 1px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 0; max-width: 560px; margin: 0 auto; }
+  .rc > * { grid-area: auto; }
+  .rc__wires { display: none; }
+  .rc__kick { margin-bottom: 12px; }
+  .rc__kick--2, .rc__kick--3 { position: relative; margin-top: 56px; }
+  .rc__kick--2::before, .rc__kick--3::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 10px); height: 34px; border-left: 1.5px dashed rgba(19, 22, 26, .24); }
+  .rc__calls .ui-meet { height: auto; padding-top: 10px; padding-bottom: 10px; }
+  .rc__core { padding: 14px; }
+  .rc__core::before, .rc__core::after { display: none; }
+  /* integrations: top to bottom, the links turn downwards */
+  .ig { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .ig > * { grid-area: auto; }
+  .ig__tiles--in { flex-wrap: wrap; justify-content: center; }
+  .ig__cap--in, .ig__cap--hub { margin-bottom: 4px; }
+  .ig__label--out { margin-top: 6px; }
+  .ig__link { justify-self: center; width: 12px; height: 44px; }
+  .ig__link::before { left: 50%; right: auto; top: 0; bottom: 4px; border-top: 0; border-left: 1.5px dashed currentColor; transform: translateX(-50%); }
+  .ig__link svg { left: 0; right: auto; top: auto; bottom: -1px; width: 12px; height: 8px; transform: rotate(90deg); }
+  .ig__link::after { display: none; }
+  /* the revenue team: one role under another, a short line from the buyer's words down to them */
+  .tm__wires, .tm__stage::before { display: none; }
+  .tm__roles { grid-template-columns: minmax(0, 1fr); row-gap: 40px; max-width: 560px; margin: 0 auto; padding-top: 48px; }
+  .tm__roles::before { content: ""; position: absolute; left: 50%; top: 6px; height: 34px; border-left: 1.5px dashed rgba(19, 22, 26, .24); }
+  .tm__stage { height: auto; padding: 28px 24px; }
+}
+@media (max-width: 780px) {
+  .bt__seg { display: none; }
+  .bt .ui-tl__lanes { font-size: 0; }
+  .bt .ui-tl { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+  .bt .ui-ev__l { font-size: 10px; }
+  .bt__event { width: 100%; margin: 12px 0 0; }
+  #buyer-evidence .panel { padding: 8px 0 0; }
+
+  #revenue-context .sec__head--center { align-items: flex-start; text-align: left; }
+  #revenue-context .sec__head--center .lead { margin-left: 0; margin-right: 0; text-wrap: pretty; }
+  .rc-box { margin-top: 36px; }
+  .rc { max-width: none; }
+  .rc__core { padding: 10px; border-radius: 20px; }
+  .rc__k { width: 92px; }
+
+  .sfb { padding: 36px 18px 30px; }
+  .sfb .h2 { font-size: clamp(30px, 6vw + 8px, 36px); }
+  .sfl { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
+  .sfl__cap--1 { grid-area: 1 / 1; }
+  .sfl__quote  { grid-area: 2 / 1; }
+  .sfl__link--1 { grid-area: 3 / 1; }
+  .sfl__cap--2 { grid-area: 4 / 1; }
+  .sfl__upd    { grid-area: 5 / 1; }
+  .sfl__link--2 { grid-area: 6 / 1; }
+  .sfl__cap--3 { grid-area: 7 / 1; }
+  .sfl__rec    { grid-area: 8 / 1; }
+  .sfl__cap { padding-top: 14px; margin-bottom: 24px; }
+  .sfl__upd .ui-rows dt { width: 84px; }
+
+  .ig__tile { height: 48px; padding: 0 14px; font-size: 14px; }
+  .ig__hub { height: 56px; font-size: 16px; }
+
+  .tm__src { padding: 14px 14px 12px; }
+  .tm__quote { font-size: 16px; }
+  .tm__stage { padding: 22px 16px; }
+  .tm__title { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt .ui-ev .ui-dot, .bt .ui-ev__l, .bt .ui-tl__head, .rc__row, .rc__wire, .rc__n, .rc__core::before, .rc__core::after, .rc__step .ui-think, .rc__agent .ui-msg-user, .sfl .is-lit, .js .sfl .sfl__upd, .sfl__cap::after, .sfl__link { transition: none !important; }
+  .bt .ui-tl__head { display: none; }
+  .js .sfl__link.is-go::after { animation: none; }
+  .tm__ui, .tm__stage::before, .tm__wire { transition: none !important; }
+  .tm__run, .rc__run, .ig__link::after { display: none; }
+  .ig__link { transition: none !important; }
+}
