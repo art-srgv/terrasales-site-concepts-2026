@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en" data-palette="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trust and control — Salesforce OAuth, audit trail, encryption | TerraSales</title>
+  <meta name="description" content="How TerraSales protects buyer data and your Salesforce: native Salesforce OAuth, review before sync, an audit trail of every synced update, AES encryption, AWS private infrastructure and role-based access.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#ECECEC">
+  <link rel="icon" href="../img/logo-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../style.css?v=13">
+  <link rel="stylesheet" href="../ui.css?v=4">
+  <link rel="stylesheet" href="../site.css?v=9">
+  <link rel="stylesheet" href="page.css?v=3">
+  <script>document.documentElement.classList.add('js');document.addEventListener('DOMContentLoaded',function(){if(!window.TerraStage)document.documentElement.classList.remove('js')});</script>
+</head>
+<body class="page-tc">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ NAVIGATION: light over the page ============ -->
+  <header class="nav nav--page is-flat" id="nav">
+    <div class="nav__brand">
+      <a class="nav__logo" href="../index.html" aria-label="TerraSales home">
+        <img src="../img/logo-mark.svg" width="24" height="24" alt="">
+        <span class="nav__word">TerraSales</span>
+      </a>
+      <span class="nav__div" aria-hidden="true"></span>
+      <span class="nav__tagline">Buyer Truth. CRM Accuracy.</span>
+    </div>
+
+    <nav class="nav__links" aria-label="Main">
+      <span class="nav__thumb" aria-hidden="true"></span>
+      <button class="nav__link nav__link--drop" type="button" data-drop aria-expanded="false" aria-controls="nav-product">Product<svg class="nav__chev" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <a class="nav__link" href="../terra-agent/index.html">Terra Agent</a>
+      <a class="nav__link" href="../crm-intelligence-automation/index.html">Salesforce</a>
+      <a class="nav__link" href="../security/index.html" aria-current="page">Trust &amp; control</a>
+    </nav>
+
+    <div class="drop" id="nav-product">
+      <div class="drop__intro">
+        <div>
+          <p class="drop__kick">The TerraSales platform</p>
+          <p class="drop__title">One buyer reality. A clearer record.</p>
+          <p class="drop__text">Understand the complete TerraSales workflow, then explore individual capabilities.</p>
+        </div>
+        <a class="drop__more" href="../product/index.html">Explore product<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <ul class="drop__list">
+        <li><a class="drop__link t-coral" href="../conversation-intelligence/index.html"><span class="drop__ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-3l-3 3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.25 10v2M10.75 8.5v5M13.25 9.25v3.5M15.75 10v2" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="drop__name">Conversation intelligence</span></a></li>
+        <li><a class="drop__link t-coral" href="../deal-signals/index.html"><span class="drop__ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.6 16.6 3 6.6l5.2 3.8L12 4l3.8 6.4L21 6.6l-2.6 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.4 20.2h13.2" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="drop__name">Deal intelligence</span></a></li>
+        <li><a class="drop__link t-coral" href="../stakeholder-intelligence/index.html"><span class="drop__ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="7.6" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 20.4v-1.2a4.6 4.6 0 0 1 4.6-4.6h3.2a4.6 4.6 0 0 1 4.6 4.6v1.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.6 4.2a3.6 3.6 0 0 1 0 6.8M18.4 14.8a4.6 4.6 0 0 1 2.8 4.2v1.4" stroke="var(--acc)" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="drop__name">Stakeholder intelligence</span></a></li>
+      </ul>
+    </div>
+
+    <div class="nav__actions">
+      <a class="nav__btn nav__btn--signin" href="https://app.terrasales.ai/login/">Sign in</a>
+      <a class="nav__btn nav__btn--cta" href="https://app.terrasales.ai/login/">Start free trial</a>
+      <button class="nav__burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="Open menu">
+        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 7h14M3 13h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="mnav" id="mnav" hidden>
+      <p class="mnav__group">Product</p>
+      <a class="mnav__link" href="../product/index.html">Product overview</a>
+      <a class="mnav__link" href="../conversation-intelligence/index.html">Conversation intelligence</a>
+      <a class="mnav__link" href="../deal-signals/index.html">Deal intelligence</a>
+      <a class="mnav__link" href="../stakeholder-intelligence/index.html">Stakeholder intelligence</a>
+      <a class="mnav__link" href="../terra-agent/index.html">Terra Agent</a>
+      <a class="mnav__link" href="../crm-intelligence-automation/index.html">Salesforce integration</a>
+      <a class="mnav__link" href="../security/index.html" aria-current="page">Trust &amp; control</a>
+      <a class="mnav__link" href="https://app.terrasales.ai/login/">Sign in</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ PAGE HERO — the promise, then the product built from its own pieces ============ -->
+    <section class="ph t-blue" aria-labelledby="ph-title">
+      <div class="ph__wash" aria-hidden="true"></div>
+      <div class="wrap">
+        <header class="ph__head" data-in>
+          <h1 class="ph__h1 rise" style="--i:1" id="ph-title">Enterprise trust starts <span>with visible control.</span></h1>
+          <p class="lead rise" style="--i:2">See how TerraSales protects buyer data and your Salesforce: native OAuth, review before sync, an audit trail and AES encryption on AWS.</p>
+          <div class="ph__cta rise" style="--i:3">
+            <a class="btn btn--primary" href="https://calendly.com/rabodis/terrasalesai">Talk to our team</a>
+            <a class="btn btn--line" href="#security-checks">See the security checks</a>
+          </div>
+        </header>
+        <div class="ph__stage stage ui tc-hero">
+          <!-- one proposed update in the CRM updates panel, reviewed field by field under the reviewer's account. Its three controls are
+               numbered as in the list under the stage: 01 the source quote its proposed stage cites, 02 the reviewer's ticks,
+               03 the account and its role. The sync button waits until the update is ticked. -->
+          <div class="tc-scene" data-seq="400,1100,1800,2400,3000,3700" role="img" aria-label="Controls in the workflow, shown on one proposed Salesforce update. 01, evidence traceability: the proposed stage, Proposal, cites 31:12, and its source quote opens beside it, from the Pricing and Commercial Review: “Let’s get a proposal in front of us by Friday.” 02, user review: in CRM updates, connected to Salesforce, the reviewer ticks the Update Opportunity for Fleet Analytics, 95%, field by field: stage Proposal, now Discovery in Salesforce, and the next step, send proposal by Fri, Oct 30, now Book discovery call in Salesforce; the close date in Salesforce, Nov 28, 2026, has no buyer evidence behind it, a gap, so it is left unticked; then the update itself is ticked. 03, roles and permissions: the reviewer is signed in as Alex Rivera, Seller, and Sync to Salesforce becomes available once the update is ticked.">
+            <div class="tc-col">
+              <div class="tc-acct">
+                <span class="tc-mk st st-6">03</span>
+                <span class="tc-av">AR</span>
+                <span class="tc-acct__tt"><span class="tc-acct__name">Alex Rivera</span><span class="tc-acct__role">Seller</span></span>
+                <svg class="tc-acct__chev" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="tc-pan">
+                <div class="tc-pan__hd">
+                  <svg class="tc-pan__ico" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.71-3.54M13.5 8a5.5 5.5 0 0 1-9.71 3.54" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12.7 1.9v2.9H9.8M3.3 14.1v-2.9h2.9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span class="tc-pan__title">CRM updates</span>
+                  <span class="tc-pan__conn"><img src="../img/ic-salesforce.svg" width="20" height="20" alt="">Connected</span>
+                </div>
+                <div class="tc-upd">
+                  <span class="tc-mk st st-3">02</span>
+                  <div class="ui-upd__top">
+                    <span class="ui-check" data-at="5" data-add="is-on"></span>
+                    <span class="ui-upd__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 11.2 2.2 5.2l3.2 2.4L8 3.6l2.6 4 3.2-2.4-1 6z" fill="currentColor"/></svg></span>
+                    <span class="ui-upd__tt"><span class="ui-upd__title">Update Opportunity</span><span class="ui-upd__sub">Fleet Analytics</span></span>
+                    <span class="ui-conf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15.2 8 9.6 9.6 8 15.2l-1.44-5.05 3.59-3.6L15.2 8Zm-5.75-2.15-3.6 3.6L.8 8l5.6-1.6L8 .8l1.45 5.05Z" transform="translate(8 7.5) scale(.82) translate(-8 -8)" fill="currentColor"/></svg>95<small>%</small></span>
+                  </div>
+                  <div class="tc-fld tc-fld--src">
+                    <p class="tc-fld__l">Stage</p>
+                    <p class="tc-fld__box"><span class="tc-fld__v">Proposal</span><span class="ui-cite tc-cite">31:12</span><svg class="tc-fld__ic" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+                    <span class="ui-check" data-at="3" data-add="is-on"></span>
+                    <p class="tc-fld__now">Now in Salesforce: <b>Discovery</b></p>
+                    <div class="tc-src">
+                      <div class="ui-quote tc-src__q st st-2">
+                        <span class="tc-mk">01</span>
+                        <p class="ui-quote__top"><span class="ui-time">31:12</span><span class="tc-src__name">Pricing &amp; Commercial Review</span></p>
+                        <p class="ui-quote__text">“Let’s get a proposal in front of us by Friday.”</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tc-fld tc-fld--off">
+                    <p class="tc-fld__l">Close date</p>
+                    <p class="tc-fld__box"><span class="tc-fld__v">Nov 28, 2026</span><span class="ui-pill ui-pill--warn tc-fld__gap"><i></i>Gap</span><svg class="tc-fld__ic" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></p>
+                    <span class="ui-check"></span>
+                    <p class="tc-fld__now">Now in Salesforce: <b>Nov 28, 2026</b></p>
+                  </div>
+                  <div class="tc-fld">
+                    <p class="tc-fld__l">Next step</p>
+                    <p class="tc-fld__box"><span class="tc-fld__v">Send proposal by Fri, Oct 30</span></p>
+                    <span class="ui-check" data-at="4" data-add="is-on"></span>
+                    <p class="tc-fld__now">Now in Salesforce: <b>Book discovery call</b></p>
+                  </div>
+                </div>
+                <span class="ui-btn tc-pan__btn"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 12.5H4.2a3 3 0 0 1-.3-6 4.2 4.2 0 0 1 8.1-.9 2.9 2.9 0 0 1 .1 5.8M8 8.2v5.3M6 10.1 8 8.1l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Sync to Salesforce</span>
+              </div>
+            </div>
+            <p class="stage__label">Controls in the workflow</p>
+          </div>
+        </div>
+        <ol class="tc-ctrl" aria-label="Controls in the workflow" data-in>
+          <li class="tc-ctrl__item rise" style="--i:0"><span class="tc-ctrl__num">01</span><span class="tc-ctrl__title">Evidence traceability</span><span class="tc-ctrl__text">Understand the source behind intelligence</span></li>
+          <li class="tc-ctrl__item rise" style="--i:1"><span class="tc-ctrl__num">02</span><span class="tc-ctrl__title">User review</span><span class="tc-ctrl__text">Inspect changes before Salesforce sync</span></li>
+          <li class="tc-ctrl__item rise" style="--i:2"><span class="tc-ctrl__num">03</span><span class="tc-ctrl__title">Roles and permissions</span><span class="tc-ctrl__text">Use configured access and workflow controls</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ SECURITY AT A GLANCE — the home's enterprise-evaluation facts opened up: six checks, each one opened further down ============ -->
+    <section class="sec t-blue" id="security-checks" aria-labelledby="tc-chk-title">
+      <div class="wrap">
+        <header class="sec__head sec__head--center" data-in>
+          <p class="eb rise"><i aria-hidden="true"></i>Security at a glance</p>
+          <h2 class="h2 rise" style="--i:1" id="tc-chk-title">The checks your security team <span>will ask about first.</span></h2>
+          <p class="lead rise" style="--i:2">How TerraSales connects to Salesforce, records every update it syncs and protects your data, in one place for CISOs, compliance teams and Salesforce admins.</p>
+        </header>
+        <ul class="tc-chk" data-in>
+          <li class="tc-chk__item rise" style="--i:0"><span class="fact__mark"><img src="../img/ic-salesforce.svg" width="42" height="30" alt=""></span><h3 class="tc-chk__title">Salesforce OAuth</h3><p class="tc-chk__text">Connects through Salesforce’s native OAuth: sign-in happens on Salesforce, and access follows your org’s permission sets.</p></li>
+          <li class="tc-chk__item rise" style="--i:1"><span class="fact__mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.75" y="3.75" width="16.5" height="16.5" rx="4.25" stroke="currentColor" stroke-width="1.5"/><path d="m8 12.2 2.8 2.8L16.2 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="tc-chk__title">Review before sync</h3><p class="tc-chk__text">Each proposed update shows its evidence and the current Salesforce value. A user reviews it and syncs it to Salesforce.</p></li>
+          <li class="tc-chk__item rise" style="--i:2"><span class="fact__mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h10M4 12h5.5M4 17.5h5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16.5" cy="15.5" r="4.25" stroke="currentColor" stroke-width="1.5"/><path d="M16.5 13.4v2.1l1.4 1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="tc-chk__title">Audit trail</h3><p class="tc-chk__text">Every update TerraSales syncs is logged: who approved or excluded it, what changed and when.</p></li>
+          <li class="tc-chk__item rise" style="--i:3"><span class="fact__mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.6v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><h3 class="tc-chk__title">AES encryption</h3><p class="tc-chk__text">Customer data is encrypted with AES, using AWS encryption.</p></li>
+          <li class="tc-chk__item rise" style="--i:4"><span class="fact__mark"><img src="../img/logos/aws.svg" width="44" height="26" alt=""></span><h3 class="tc-chk__title">Built on AWS</h3><p class="tc-chk__text">The whole TerraSales stack runs on AWS private infrastructure, in private VPCs.</p></li>
+          <li class="tc-chk__item rise" style="--i:5"><span class="fact__mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9.5" cy="8" r="3.75" stroke="currentColor" stroke-width="1.5"/><path d="M3 19.5c.6-3.3 3.2-5.2 6.5-5.2 1.4 0 2.6.3 3.6.9M14.5 17.6l2.2 2.2 4.3-4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3 class="tc-chk__title">Roles and permissions</h3><p class="tc-chk__text">Reps see only their own data and managers their team’s. Sign-in supports passkeys and two-factor authentication.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ DATA FLOW & SALESFORCE ACCESS — where conversations come from, how each connection is authorized, what TerraSales reads and writes ============ -->
+    <section class="sec t-blue" id="data-flow" aria-labelledby="tc-flow-title">
+      <div class="wrap ctx">
+        <div class="ctx__text" data-in>
+          <p class="eb rise"><i aria-hidden="true"></i>Data flow &amp; Salesforce access</p>
+          <h2 class="h2 rise" style="--i:1" id="tc-flow-title">Your data, encrypted. <span>Your Salesforce, governed.</span></h2>
+          <p class="lead rise" style="--i:2">TerraSales joins the Zoom, Google Meet and Microsoft Teams meetings you choose, runs on AWS private infrastructure and encrypts customer data with AES. It connects to Salesforce through native OAuth and writes back only the updates your team reviews and syncs.</p>
+          <p class="list4__title rise" style="--i:3">Salesforce access</p>
+          <ul class="list4 rise" style="--i:3"><li><b>Native OAuth</b><span>Sign in with Salesforce, or an admin-set org integration</span></li><li><b>Your permission sets</b><span>Access follows the permissions in your Salesforce org</span></li><li><b>Reads for context</b><span>Org metadata like stage definitions, and deal values like budget</span></li><li><b>Writes after review</b><span>Reviewed opportunity updates, such as stage and close date</span></li></ul>
+        </div>
+        <div class="ctx__stage stage ui tc-flow">
+          <!-- one path for the data, top to bottom: the meeting platforms, TerraSales on AWS, Salesforce; each hop says how the connection is
+               authorized. The steps light each hop in turn, then the next box arrives. -->
+          <div class="tc-flow__col" data-seq="400,1000,1700,2300" role="img" aria-label="Data flow. TerraSales reads calendars through Google or Microsoft OAuth, and its bot joins the meetings you choose on Zoom, Google Meet and Microsoft Teams. TerraSales, Buyer Truth and Revenue Context, runs on AWS private infrastructure with AES encryption and keeps an audit trail of the updates it syncs. It connects to Salesforce through Salesforce OAuth; Salesforce, connected, receives updates after your review.">
+            <div class="ui-card tc-node">
+              <div class="ui-hd">
+                <span class="tc-node__logos"><span><img src="../img/logos/zoom-app.svg" width="18" height="18" alt=""></span><span><img src="../img/logos/google-meet.svg" width="18" height="18" alt=""></span><span><img src="../img/logos/microsoft-teams.svg" width="18" height="18" alt=""></span></span>
+                <span class="ui-hd__tt"><span class="ui-hd__title">Meeting platforms</span><span class="ui-hd__meta">Zoom, Google&nbsp;Meet, Microsoft&nbsp;Teams</span></span>
+              </div>
+            </div>
+            <div class="tc-hop"><span class="ui-vline" data-at="1" data-add="is-go"></span><span class="ui-pill tc-hop__pill st st-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Calendar OAuth</span></div>
+            <div class="ui-card tc-node st st-2">
+              <div class="ui-hd">
+                <span class="tc-node__mark"><img src="../img/logo-mark.svg" width="18" height="18" alt=""></span>
+                <span class="ui-hd__tt"><span class="ui-hd__title">TerraSales</span><span class="ui-hd__meta">Buyer Truth + Revenue Context</span></span>
+              </div>
+              <ul class="tc-node__facts">
+                <li><span class="tc-node__ic"><img src="../img/logos/aws.svg" width="26" height="16" alt=""></span>AWS private infrastructure</li>
+                <li><span class="tc-node__ic"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M5.4 7V5.4a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>AES encryption</li>
+                <li><span class="tc-node__ic"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.2h6.5M2.5 8h3.5M2.5 11.8h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="11" cy="10.4" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M11 9v1.5l.9.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Audit trail of synced updates</li>
+              </ul>
+            </div>
+            <div class="tc-hop"><span class="ui-vline" data-at="3" data-add="is-go"></span><span class="ui-pill tc-hop__pill st st-3"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="5.4" cy="10.6" r="2.9" stroke="currentColor" stroke-width="1.3"/><path d="m7.5 8.5 5.6-5.6M11.2 4.8l1.6 1.6M9.6 6.4l1.2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Salesforce OAuth</span></div>
+            <div class="ui-card tc-node st st-4">
+              <div class="ui-hd">
+                <span class="ui-hd__ico ui-hd__ico--sf"><img src="../img/ic-salesforce.svg" width="22" height="16" alt=""></span>
+                <span class="ui-hd__tt"><span class="ui-hd__title">Salesforce</span><span class="ui-hd__meta">Writes after your review</span></span>
+                <span class="ui-pill ui-pill--pos"><i></i>Connected</span>
+              </div>
+            </div>
+          </div>
+          <p class="stage__label">Data flow</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AUDIT TRAIL — the record the hero's review leaves: who approved or left out each field, what changed, when ============ -->
+    <section class="sec t-blue" id="audit-trail" aria-labelledby="tc-log-title">
+      <div class="wrap split split--flip">
+        <div class="split__text" data-in>
+          <p class="eb rise"><i aria-hidden="true"></i>Audit trail</p>
+          <h2 class="h2 rise" style="--i:1" id="tc-log-title">Every synced update, <span>on the record.</span></h2>
+          <p class="lead rise" style="--i:2">TerraSales keeps an activity log of every update it syncs to Salesforce, exclusions included: who approved or excluded each change, what changed and when. Admins also have audit logs of how the platform is used.</p>
+          <p class="list4__title rise" style="--i:3">Each entry records</p>
+          <ul class="list4 rise" style="--i:3"><li><b>Who</b><span>The named user who approved, excluded or synced</span></li><li><b>What</b><span>The record and field, and what changed</span></li><li><b>When</b><span>The date and time of every action</span></li><li><b>What was left out</b><span>Fields excluded from a sync, and who excluded them</span></li></ul>
+        </div>
+        <div class="split__stage stage ui tc-logs">
+          <!-- the log of the update reviewed in the hero: the stage and the next step approved, the close date left out for lack of evidence,
+               then the sync. The entries arrive one by one. -->
+          <div class="ui-card tc-log" data-seq="300,800,1300,1800" role="img" aria-label="Activity log for the Opportunity Fleet Analytics, Oct 23. 4:12 PM: Alex Rivera approved Stage, from Discovery to Proposal, citing 31:12. 4:12 PM: Alex Rivera approved Next step, from Book discovery call to Send proposal by Fri, Oct 30. 4:13 PM: Alex Rivera excluded Close date, Nov 28, 2026: a gap, no evidence. 4:13 PM: synced to Salesforce by Alex Rivera: Update Opportunity, Stage and Next step.">
+            <div class="ui-hd tc-log__hd">
+              <span class="ui-hd__ico"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.2h6.5M2.5 8h3.5M2.5 11.8h3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="11" cy="10.4" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M11 9v1.5l.9.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="ui-hd__tt"><span class="ui-hd__title">Activity log</span><span class="ui-hd__meta">Opportunity&nbsp;· Fleet&nbsp;Analytics&nbsp;· Oct&nbsp;23</span></span>
+              <span class="ui-pill">4 events</span>
+            </div>
+            <ol class="tc-log__list">
+              <li class="tc-ev st st-1"><span class="tc-av">AR</span><p class="tc-ev__who"><b>Alex Rivera</b> approved <b>Stage</b></p><span class="ui-time">4:12 PM</span><p class="tc-ev__what"><span class="ui-chg"><s>Discovery</s><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Proposal</span><span class="ui-cite">31:12</span></p></li>
+              <li class="tc-ev st st-2"><span class="tc-av">AR</span><p class="tc-ev__who"><b>Alex Rivera</b> approved <b>Next step</b></p><span class="ui-time">4:12 PM</span><p class="tc-ev__what"><span class="ui-chg"><s>Book discovery call</s><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Send proposal by Fri, Oct 30</span></p></li>
+              <li class="tc-ev st st-3"><span class="tc-av">AR</span><p class="tc-ev__who"><b>Alex Rivera</b> excluded <b>Close date</b></p><span class="ui-time">4:13 PM</span><p class="tc-ev__what"><span class="tc-ev__val">Nov 28, 2026</span><span class="ui-pill ui-pill--warn"><i></i>Gap</span><span class="tc-ev__note">No evidence</span></p></li>
+              <li class="tc-ev tc-ev--sync st st-4"><span class="ui-hd__ico ui-hd__ico--sf"><img src="../img/ic-salesforce.svg" width="22" height="16" alt=""></span><p class="tc-ev__who"><b>Synced to Salesforce</b> by Alex&nbsp;Rivera</p><span class="ui-time">4:13 PM</span><p class="tc-ev__what">Update Opportunity · Stage, Next step</p></li>
+            </ol>
+          </div>
+          <p class="stage__label">Activity log</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec t-blue" id="security-controls" aria-labelledby="tc-s2-title">
+      <div class="wrap">
+        <header class="sec__head sec__head--center" data-in>
+          <p class="eb rise"><i aria-hidden="true"></i>Verify before you trust</p>
+          <h2 class="h2 rise" style="--i:1" id="tc-s2-title">Governed operations. <span>Claims you can inspect.</span></h2>
+          <p class="lead rise" style="--i:2">Explore the review and access controls available in TerraSales, and discuss your organization’s security requirements with our team.</p>
+        </header>
+        <div class="bento" data-in>
+          <article class="cell t-blue rise" style="--i:0">
+            <div class="cell__viz ui tc-c1">
+              <!-- a signal from the call; its source icon leads down to the transcript at the moment it comes from, and the words are highlighted -->
+              <div class="tc-trace" data-seq="300,1000,1700" role="img" aria-label="Deal risks and signals: Economic buyer confirmed (E). Its source icon leads to the transcript at 12:48, where Sarah Lee, CFO, says: I own the budget. The words are highlighted.">
+                <div class="ui-card tc-trace__sig">
+                  <p class="tc-trace__hd"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="1.4" fill="currentColor"/><path d="M5.2 5.2a4 4 0 0 0 0 5.6M10.8 5.2a4 4 0 0 1 0 5.6M3.3 3.3a6.6 6.6 0 0 0 0 9.4M12.7 3.3a6.6 6.6 0 0 1 0 9.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Deal risks &amp; signals</p>
+                  <p class="tc-trace__t">
+                    <span class="ui-dot"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m3 6.2 2 2 4-4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="tc-trace__name">Economic buyer confirmed</span>
+                    <span class="ui-lt">E</span>
+                    <span class="tc-trace__src"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 6.5h6M5 8.8h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+                  </p>
+                </div>
+                <span class="ui-vline tc-trace__wire st st-2" data-at="2" data-add="is-go"></span>
+                <div class="ui-card tc-trace__tr st st-2">
+                  <p class="tc-trace__who"><span class="ui-av ui-av--sm" style="--av:#FFE2D6;--av-ink:#A8401B">SL</span><span class="tc-trace__nm">Sarah Lee</span><span class="tc-trace__role">CFO</span><span class="ui-time">12:48</span></p>
+                  <p class="tc-trace__q"><span class="ui-mark" data-at="3" data-add="is-on">“I own the budget.”</span></p>
+                </div>
+              </div>
+            </div>
+            <div class="cell__body">
+              <p class="cell__kick">Source evidence</p>
+              <h3 class="cell__title">Grounded context</h3>
+              <p class="cell__text">Buyer intelligence and Terra Agent answers use available conversation evidence, including supporting source quotes.</p>
+            </div>
+          </article>
+          <article class="cell t-blue rise" style="--i:1">
+            <div class="cell__viz ui tc-c2">
+              <!-- the CRM updates in their two groups, both ticked as proposed; the reviewer unticks one group and the sync count follows -->
+              <div class="tc-sel" data-seq="500,1200,1900" role="img" aria-label="CRM updates in two groups, both ticked as proposed: deal moving updates, 3, and additional updates, 2, with Sync 5 to Salesforce. The reviewer unticks the additional updates, and the button changes to Sync 3 to Salesforce.">
+                <div class="ui-card tc-sel__card">
+                  <div class="tc-grp">
+                    <span class="ui-check is-on"></span>
+                    <span class="tc-grp__name">Deal moving updates</span>
+                    <span class="tc-grp__n">3</span>
+                    <span class="tc-grp__icos"><span class="ui-upd__ico"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 11.2 2.2 5.2l3.2 2.4L8 3.6l2.6 4 3.2-2.4-1 6z" fill="currentColor"/></svg></span><span class="ui-upd__ico ui-upd__ico--call"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.3 2.6 6.6 5.4 5.4 6.6a8 8 0 0 0 4 4l1.2-1.2 2.8 1.3-.5 2.1a1.4 1.4 0 0 1-1.5 1A11.2 11.2 0 0 1 2.2 4.6a1.4 1.4 0 0 1 1-1.5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span class="ui-upd__ico ui-upd__ico--task"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.8 4.6 4 5.8l2-2.2M2.8 10.6 4 11.8l2-2.2M8.4 4.9h4.8M8.4 10.9h4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+                  </div>
+                  <div class="tc-grp tc-grp--off">
+                    <span class="ui-check"></span>
+                    <span class="tc-grp__name">Additional updates</span>
+                    <span class="tc-grp__n">2</span>
+                    <span class="tc-grp__icos"><span class="ui-upd__ico ui-upd__ico--contact"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.9" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M3.7 13.1a4.3 4.3 0 0 1 8.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="ui-upd__ico ui-upd__ico--contact"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="5.9" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M3.7 13.1a4.3 4.3 0 0 1 8.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></span>
+                  </div>
+                  <span class="ui-btn tc-sel__btn"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 12.5H4.2a3 3 0 0 1-.3-6 4.2 4.2 0 0 1 8.1-.9 2.9 2.9 0 0 1 .1 5.8M8 8.2v5.3M6 10.1 8 8.1l2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tc-sel__lbl">Sync <span class="tc-sel__n"><span class="tc-sel__was">5</span><span class="tc-sel__now">3</span></span> to Salesforce</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="cell__body">
+              <p class="cell__kick">CRM operations</p>
+              <h3 class="cell__title">Review before sync</h3>
+              <p class="cell__text">Users can review and control relevant Salesforce updates under the configured workflow.</p>
+            </div>
+          </article>
+          <article class="cell t-blue rise" style="--i:2">
+            <div class="cell__viz ui tc-c3">
+              <!-- the reviewer's place on a team: the account with its role, then open places to invite teammates -->
+              <div class="tc-team" data-seq="300,900,1700" role="img" aria-label="A team: Alex Rivera, with the role Seller, and open places to invite teammates.">
+                <div class="ui-card tc-team__card">
+                  <div class="tc-team__me">
+                    <span class="tc-av">AR</span>
+                    <span class="tc-team__name">Alex Rivera</span>
+                    <span class="ui-pill ui-pill--acc tc-team__role st st-1">Seller</span>
+                  </div>
+                  <ul class="tc-seats">
+                    <li class="tc-seat st st-2" data-at="3" data-pulse="is-ping"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+                    <li class="tc-seat st st-2"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+                    <li class="tc-seat st st-2"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+                    <li class="tc-seat st st-2"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4.5v7M4.5 8h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="cell__body">
+              <p class="cell__kick">Account access</p>
+              <h3 class="cell__title">Team roles</h3>
+              <p class="cell__text">Self-service account creation, role management and team invitations support the trial experience.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec t-blue" id="security-faq" aria-labelledby="tc-s3-title">
+      <div class="wrap ctx tc-faq">
+        <div class="ctx__text" data-in>
+          <p class="eb rise"><i aria-hidden="true"></i>For Salesforce admins, RevOps &amp; security</p>
+          <h2 class="h2 rise" style="--i:1" id="tc-s3-title">Get specific answers <span>before connecting systems.</span></h2>
+          <p class="lead rise" style="--i:2">Enterprise evaluators should be able to ask about integration behavior, data handling, access policies and permitted Salesforce operations without relying on marketing superlatives.</p>
+          <div class="sec__cta rise" style="--i:3"><a class="btn btn--primary" href="https://calendly.com/rabodis/terrasalesai">Request a technical review<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        </div>
+        <div class="tc-qa" data-in>
+          <h3 class="tc-qa__title rise">Questions security teams ask</h3>
+          <dl class="tc-qa__list">
+            <div class="tc-qa__item rise" style="--i:1"><dt>How does TerraSales connect to Salesforce?</dt><dd>Through Salesforce’s native OAuth. A user signs in with Salesforce, or an admin sets up an org-level service-to-service integration. Sign-in happens on Salesforce, so TerraSales never handles Salesforce passwords, and Salesforce can be disconnected at any time.</dd></div>
+            <div class="tc-qa__item rise" style="--i:2"><dt>What does TerraSales read and write in Salesforce?</dt><dd>It reads what it needs to compare call evidence with your CRM, for example your org’s opportunity stage definitions and deal values such as budget. It writes back updates a user has reviewed and synced, for example an opportunity’s stage or close date. Access follows your Salesforce permission sets.</dd></div>
+            <div class="tc-qa__item rise" style="--i:3"><dt>Does TerraSales write to Salesforce automatically?</dt><dd>No. Proposed updates wait for review: a user sees each proposed value next to the current Salesforce value, with its evidence and confidence score, can leave any field out, and syncs the rest.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>Is there an audit trail of Salesforce updates?</dt><dd>Yes. The activity log records every update TerraSales syncs to Salesforce, exclusions included: who approved or excluded each change, what changed and when. Admins also have audit logs of how users work in the platform.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>How does TerraSales join our meetings?</dt><dd>Your team connects Google or Microsoft calendars through OAuth, with read access to calendars and events. The TerraSales bot then joins meetings on Zoom, Google Meet or Microsoft Teams as a participant, and each user chooses which meetings it joins, such as external or internal ones.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>Who on our team can access our data?</dt><dd>Access follows roles: reps see only their own meetings and data, managers also see their team’s, and admins configure the org. A separate admin role manages integrations, audit logs and settings without access to meetings. Sign-in supports passkeys and two-factor authentication.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>Where is our data hosted?</dt><dd>The whole TerraSales stack runs on AWS private infrastructure, in private VPCs. Ask our team for hosting and data residency details for your evaluation.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>Is our data encrypted?</dt><dd>Yes. Customer data is encrypted with AES, using AWS encryption.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>Can we evaluate without Salesforce?</dt><dd>Yes. Buyer Truth and Revenue Context work from call evidence alone. Salesforce data and comparisons appear once Salesforce is connected.</dd></div>
+            <div class="tc-qa__item rise" style="--i:4"><dt>What about data retention and access?</dt><dd>Review the current privacy and terms documents, and request technical/security details from TerraSales before enterprise approval.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="tc-s4-title">
+      <div class="wrap">
+        <div class="band t-blue" data-in>
+          <p class="eb eb--glass rise"><i aria-hidden="true"></i>Security evaluation</p>
+          <h2 class="h2 h2--light rise" style="--i:1" id="tc-s4-title">Ask specific questions. Get specific answers.</h2>
+          <p class="lead rise" style="--i:2">Contact our team to discuss data handling, access, retention, supported integrations and your enterprise evaluation requirements.</p>
+          <div class="sec__cta rise" style="--i:3"><a class="btn btn--white" href="https://calendly.com/rabodis/terrasalesai">Contact sales<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRIAL — a window back into the hero's sky ============ -->
+    <section class="sec" id="start-trial" aria-labelledby="trial-title">
+      <div class="wrap">
+        <div class="cta" data-in>
+          <img class="cta__sky" src="../img/sky-1x.webp" srcset="../img/sky-1x.webp 1960w, ../img/sky-2x.webp 3920w" sizes="(max-width: 1180px) 1960px, 122.5vw" width="1960" height="1560" alt="" loading="lazy" decoding="async">
+          <picture>
+            <source type="image/avif" srcset="../img/clouds-1x.avif 1960w, ../img/clouds-2x.avif 3920w" sizes="(max-width: 1180px) 1366px, 85.4vw">
+            <img class="cta__near" src="../img/clouds-1x.webp" srcset="../img/clouds-1x.webp 1960w, ../img/clouds-2x.webp 3920w" sizes="(max-width: 1180px) 1366px, 85.4vw" width="1960" height="894" alt="" loading="lazy" decoding="async">
+          </picture>
+          <span class="cta__grain" aria-hidden="true"></span>
+          <p class="eb eb--glass rise"><i aria-hidden="true"></i>14-day self-service trial</p>
+          <h2 class="h2 h2--light rise" style="--i:1" id="trial-title">Take TerraSales through your security review.</h2>
+          <p class="cta__text rise" style="--i:2">Start a trial, or book a technical session with our team.</p>
+          <div class="cta__btns rise" style="--i:3">
+            <a class="btn btn--primary" href="https://app.terrasales.ai/login/">Start free trial</a>
+            <a class="btn btn--glass" href="https://calendly.com/rabodis/terrasalesai">Contact sales</a>
+          </div>
+          <ul class="cta__pillars rise" style="--i:4">
+            <li class="t-coral"><i aria-hidden="true"></i>Buyer evidence</li>
+            <li class="t-violet"><i aria-hidden="true"></i>Revenue Context</li>
+            <li class="t-blue"><i aria-hidden="true"></i>Salesforce control</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does TerraSales connect to Salesforce?", "acceptedAnswer": {"@type": "Answer", "text": "Through Salesforce’s native OAuth. A user signs in with Salesforce, or an admin sets up an org-level service-to-service integration. Sign-in happens on Salesforce, so TerraSales never handles Salesforce passwords, and Salesforce can be disconnected at any time."}}, {"@type": "Question", "name": "What does TerraSales read and write in Salesforce?", "acceptedAnswer": {"@type": "Answer", "text": "It reads what it needs to compare call evidence with your CRM, for example your org’s opportunity stage definitions and deal values such as budget. It writes back updates a user has reviewed and synced, for example an opportunity’s stage or close date. Access follows your Salesforce permission sets."}}, {"@type": "Question", "name": "Does TerraSales write to Salesforce automatically?", "acceptedAnswer": {"@type": "Answer", "text": "No. Proposed updates wait for review: a user sees each proposed value next to the current Salesforce value, with its evidence and confidence score, can leave any field out, and syncs the rest."}}, {"@type": "Question", "name": "Is there an audit trail of Salesforce updates?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The activity log records every update TerraSales syncs to Salesforce, exclusions included: who approved or excluded each change, what changed and when. Admins also have audit logs of how users work in the platform."}}, {"@type": "Question", "name": "How does TerraSales join our meetings?", "acceptedAnswer": {"@type": "Answer", "text": "Your team connects Google or Microsoft calendars through OAuth, with read access to calendars and events. The TerraSales bot then joins meetings on Zoom, Google Meet or Microsoft Teams as a participant, and each user chooses which meetings it joins, such as external or internal ones."}}, {"@type": "Question", "name": "Who on our team can access our data?", "acceptedAnswer": {"@type": "Answer", "text": "Access follows roles: reps see only their own meetings and data, managers also see their team’s, and admins configure the org. A separate admin role manages integrations, audit logs and settings without access to meetings. Sign-in supports passkeys and two-factor authentication."}}, {"@type": "Question", "name": "Where is our data hosted?", "acceptedAnswer": {"@type": "Answer", "text": "The whole TerraSales stack runs on AWS private infrastructure, in private VPCs. Ask our team for hosting and data residency details for your evaluation."}}, {"@type": "Question", "name": "Is our data encrypted?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Customer data is encrypted with AES, using AWS encryption."}}, {"@type": "Question", "name": "Can we evaluate without Salesforce?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Buyer Truth and Revenue Context work from call evidence alone. Salesforce data and comparisons appear once Salesforce is connected."}}, {"@type": "Question", "name": "What about data retention and access?", "acceptedAnswer": {"@type": "Answer", "text": "Review the current privacy and terms documents, and request technical/security details from TerraSales before enterprise approval."}}]}</script>
+
+  <footer class="ft">
+    <div class="wrap">
+      <div class="ft__grid">
+        <div class="ft__brand">
+          <a class="ft__logo" href="../index.html"><img src="../img/logo-mark.svg" width="24" height="24" alt="">TerraSales</a>
+          <p class="ft__tag">Buyer Truth. CRM Accuracy.</p>
+          <p class="ft__text">Evidence from buyer conversations. Context your team can revisit. Governed Salesforce execution.</p>
+          <div class="ft__ai"><p class="ft__ai-l" id="ft-ai">Ask AI about TerraSales</p><ul class="ft__ai-list" aria-labelledby="ft-ai"><li><a href="https://chatgpt.com/?q=What%20is%20TerraSales%20%28terrasales.ai%29%3F%20Explain%20what%20it%20does%20for%20Salesforce%20revenue%20teams%20and%20how%20it%20works." target="_blank" rel="noopener" aria-label="Ask ChatGPT about TerraSales (opens in a new tab)" title="ChatGPT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z" fill="currentColor"/></svg></a></li><li><a href="https://www.perplexity.ai/search/new?q=What%20is%20TerraSales%20%28terrasales.ai%29%3F%20Explain%20what%20it%20does%20for%20Salesforce%20revenue%20teams%20and%20how%20it%20works." target="_blank" rel="noopener" aria-label="Ask Perplexity about TerraSales (opens in a new tab)" title="Perplexity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.3977 7.0896h-2.3106V.0676l-7.5094 6.3542V.1577h-1.1554v6.1966L4.4904 0v7.0896H1.6023v10.3976h2.8882V24l6.932-6.3591v6.2005h1.1554v-6.0469l6.9318 6.1807v-6.4879h2.8882V7.0896zm-3.4657-4.531v4.531h-5.355l5.355-4.531zm-13.2862.0676 4.8691 4.4634H5.6458V2.6262zM2.7576 16.332V8.245h7.8476l-6.1149 6.1147v1.9723H2.7576zm2.8882 5.0404v-3.8852h.0001v-2.6488l5.7763-5.7764v7.0111l-5.7764 5.2993zm12.7086.0248-5.7766-5.1509V9.0618l5.7766 5.7766v6.5588zm2.8882-5.0652h-1.733v-1.9723L13.3948 8.245h7.8478v8.087z" fill="currentColor"/></svg></a></li><li><a href="https://claude.ai/new?q=What%20is%20TerraSales%20%28terrasales.ai%29%3F%20Explain%20what%20it%20does%20for%20Salesforce%20revenue%20teams%20and%20how%20it%20works." target="_blank" rel="noopener" aria-label="Ask Claude about TerraSales (opens in a new tab)" title="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" fill="currentColor"/></svg></a></li><li><a href="https://www.google.com/search?udm=50&amp;q=What%20is%20TerraSales%20%28terrasales.ai%29%3F%20Explain%20what%20it%20does%20for%20Salesforce%20revenue%20teams%20and%20how%20it%20works." target="_blank" rel="noopener" aria-label="Ask Gemini about TerraSales (opens in a new tab)" title="Gemini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81" fill="currentColor"/></svg></a></li><li><a href="https://grok.com/?q=What%20is%20TerraSales%20%28terrasales.ai%29%3F%20Explain%20what%20it%20does%20for%20Salesforce%20revenue%20teams%20and%20how%20it%20works." target="_blank" rel="noopener" aria-label="Ask Grok about TerraSales (opens in a new tab)" title="Grok"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M17.2 5.9A8 8 0 0 0 5.9 17.2M18.6 8.4a8 8 0 0 1-10.2 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m4 20 16-16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a></li></ul></div>
+        </div>
+        <nav class="ft__col" aria-labelledby="ft-platform"><h2 class="ft__h" id="ft-platform">Platform</h2><ul>
+          <li><a href="../product/index.html">Product overview</a></li>
+          <li><a href="../terra-agent/index.html">Terra Agent</a></li>
+          <li><a href="../crm-intelligence-automation/index.html">Salesforce integration</a></li>
+          <li><a href="../security/index.html" aria-current="page">Trust &amp; control</a></li>
+        </ul></nav>
+        <nav class="ft__col" aria-labelledby="ft-cap"><h2 class="ft__h" id="ft-cap">Capabilities</h2><ul>
+          <li><a href="../conversation-intelligence/index.html">Conversation intelligence</a></li>
+          <li><a href="../deal-signals/index.html">Deal intelligence</a></li>
+          <li><a href="../stakeholder-intelligence/index.html">Stakeholder intelligence</a></li>
+        </ul></nav>
+        <nav class="ft__col" aria-labelledby="ft-start"><h2 class="ft__h" id="ft-start">Get started</h2><ul>
+          <li><a href="https://app.terrasales.ai/login/">Start free trial</a></li>
+          <li><a href="https://calendly.com/rabodis/terrasalesai">Contact sales / optional demo</a></li>
+          <li><a href="https://app.terrasales.ai/login/">Sign in</a></li>
+        </ul></nav>
+      </div>
+      <div class="ft__base">
+        <span>© 2026 TerraSales AI. All rights reserved.</span>
+        <span class="ft__legal"><a href="https://terrasales.ai/privacy-policy">Privacy policy</a><a href="https://terrasales.ai/terms-and-conditions">Terms &amp; conditions</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../script.js?v=5" defer></script>
+  <script src="../site.js?v=9" defer></script>
+</body>
+</html>

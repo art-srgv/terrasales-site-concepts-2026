@@ -1,0 +1,424 @@
+/* Trust & control — this page's product visuals (the slots in index.html). Prefix: .tc- */
+/* Hero: one proposed Salesforce update in the CRM updates panel, opened field by field under the reviewer's
+   account. Its three controls are numbered on it as in the list under the stage — 01 the source quote its
+   proposed stage cites, 02 the reviewer's ticks, 03 the account and its role — and the sync button waits until
+   the update is ticked. Security at a glance: the home's enterprise-evaluation panel opened up, six checks on
+   one white sheet. Data flow: the meeting platforms, TerraSales on AWS and Salesforce in one column, each hop
+   labelled with how that connection is authorized. Audit trail: the activity log the hero's review leaves.
+   Cells: a signal and the transcript moment it comes from; the update groups, one left out of the sync; the
+   reviewer's place on a team with open places to invite. Questions and answers: white cards on the paper, no
+   stage; the text beside them stays in view while they scroll.
+   Sizes: N * var(--f) on the desktop frame; ≤1180px real px, stacked. The final state is the default style:
+   the waiting states live under .js and leave as the stage steps play (site.js), so no-JS and reduced motion
+   show it whole. Pillar colours only through the tone variables. */
+
+/* ==========================================================================
+   HERO — the reviewer's account above the CRM updates panel; the source quote beside the stage it supports
+   ========================================================================== */
+.tc-hero.ph__stage { height: calc(620 * var(--f)); }
+
+.tc-scene {
+  position: relative; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(36 * var(--f)) calc(48 * var(--f)) calc(56 * var(--f));
+}
+.tc-scene .stage__label { color: var(--on-card); }   /* full ink on every colour look, so the small caps keep 4.5:1 */
+
+/* the number of a control, pinned to the corner of the piece it names (the list under the stage says what each is) */
+.tc-mk {
+  position: absolute; z-index: 4; left: calc(-12 * var(--f)); top: calc(-12 * var(--f));
+  display: grid; place-items: center;
+  min-width: calc(32 * var(--f)); height: calc(24 * var(--f)); min-height: 20px; padding: 0 calc(8 * var(--f));
+  border-radius: 99px;
+  background: #fff; color: var(--acc-ink);
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .32), 0 calc(8 * var(--f)) calc(16 * var(--f)) calc(-8 * var(--f)) rgb(var(--shade) / .5);
+  font: 600 max(10px, calc(11.5 * var(--f)))/1 var(--inter); font-variant-numeric: tabular-nums; letter-spacing: .02em;
+}
+
+/* the app's right-hand column; it sits right of centre so the source quote (280 + 24) can hang beside it */
+.tc-col { position: relative; z-index: 1; flex: none; width: calc(440 * var(--f)); margin-left: calc(304 * var(--f)); display: flex; flex-direction: column; }
+
+/* the account avatar of the app's header: a dark square with initials */
+.tc-av {
+  flex: none; display: grid; place-items: center;
+  width: calc(32 * var(--f)); height: calc(32 * var(--f)); min-width: 26px; min-height: 26px;
+  border-radius: calc(7 * var(--f));
+  background: #13161A; color: #fff;
+  font: 600 max(10px, calc(12 * var(--f)))/1 var(--inter); letter-spacing: .02em;
+}
+
+/* — 03: the account the review happens under, as in the app's header: who is signed in, and the role — */
+.tc-acct {
+  position: relative; align-self: flex-end;
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  margin-bottom: calc(14 * var(--f));
+  padding: calc(7 * var(--f)) calc(12 * var(--f)) calc(7 * var(--f)) calc(7 * var(--f));
+  border-radius: calc(14 * var(--f));
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgb(var(--acc-rgb) / .55), 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-16 * var(--f)) rgb(var(--shade) / .4);
+  transition: box-shadow .45s var(--ease);
+}
+.js .tc-scene:not(.is-s6) .tc-acct { box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .14), 0 calc(14 * var(--f)) calc(30 * var(--f)) calc(-16 * var(--f)) rgb(var(--shade) / .4); }
+.tc-acct__tt { display: flex; flex-direction: column; gap: calc(2 * var(--f)); min-width: 0; }
+.tc-acct__name { font: 500 max(11px, calc(14 * var(--f)))/1.25 var(--jakarta); white-space: nowrap; }
+.tc-acct__role { font: 400 max(10px, calc(11.5 * var(--f)))/1.25 var(--inter); color: var(--ui-ink-60); }
+.tc-acct__chev { flex: none; width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 12px; min-height: 12px; margin-left: calc(14 * var(--f)); color: var(--ui-ink-60); }
+
+/* — the CRM updates panel, as in the app: grey panel, one white update card opened field by field, the sync button — */
+.tc-pan {
+  position: relative;
+  padding: calc(10 * var(--f));
+  border-radius: calc(22 * var(--f));
+  background: #F4F4F5;
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .16),
+    0 0 0 calc(7 * var(--f)) rgba(255, 255, 255, .3),
+    0 calc(28 * var(--f)) calc(56 * var(--f)) calc(-24 * var(--f)) rgb(var(--shade) / .42);
+}
+.tc-pan__hd { display: flex; align-items: center; gap: calc(8 * var(--f)); padding: calc(4 * var(--f)) calc(8 * var(--f)) calc(14 * var(--f)); }   /* room for the 02 pin under it */
+.tc-pan__ico { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; color: var(--ui-ink-70); }
+.tc-pan__title { font: 500 max(11px, calc(14 * var(--f)))/1.2 var(--jakarta); }
+.tc-pan__conn { margin-left: auto; display: inline-flex; align-items: center; gap: calc(6 * var(--f)); font: 500 max(10px, calc(12 * var(--f)))/1 var(--inter); color: var(--ui-green-ink); white-space: nowrap; }
+.tc-pan__conn img { width: calc(18 * var(--f)); height: auto; min-width: 15px; }
+
+.tc-upd { position: relative; padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(16 * var(--f)); border-radius: calc(12 * var(--f)); background: #fff; box-shadow: 0 0 0 1px var(--ui-line), 0 1px 2px rgba(9, 9, 11, .04); }
+.tc-upd .ui-upd__top { gap: calc(10 * var(--f)); padding-bottom: calc(12 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.tc-upd .ui-upd__ico { width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 22px; min-height: 22px; }
+
+/* one field: label, the proposed value in its box with the tick beside it, what Salesforce holds now */
+.tc-fld {
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  column-gap: calc(12 * var(--f)); row-gap: calc(4 * var(--f));
+  margin-top: calc(10 * var(--f));
+}
+.tc-fld__l { grid-row: 1; grid-column: 1 / -1; font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--inter); color: var(--ui-ink-60); }
+.tc-fld__box {
+  grid-row: 2; grid-column: 1;
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  min-height: calc(32 * var(--f)); padding: calc(5 * var(--f)) calc(9 * var(--f)) calc(5 * var(--f)) calc(12 * var(--f));
+  border-radius: calc(8 * var(--f));
+  box-shadow: inset 0 0 0 1px rgba(9, 9, 11, .12);
+  transition: background-color .45s var(--ease), box-shadow .45s var(--ease);
+}
+.tc-fld__v { min-width: 0; font: 500 max(12px, calc(14 * var(--f)))/1.3 var(--jakarta); letter-spacing: -.005em; }
+.tc-fld__ic { flex: none; margin-left: auto; width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 12px; min-height: 12px; color: var(--ui-ink-60); }
+.tc-fld > .ui-check { grid-row: 2; grid-column: 2; }
+.tc-fld__now { grid-row: 3; grid-column: 1; font: 400 max(10px, calc(11.5 * var(--f)))/1.3 var(--inter); color: var(--ui-ink-60); }
+.tc-fld__now b { font-weight: 500; color: var(--ui-ink-70); }
+.tc-fld--off .tc-fld__v { font-weight: 400; color: var(--ui-ink-60); }   /* left unticked: it stays out of this sync */
+
+/* — 01: the proposed stage cites its source; the box is lit once the quote opens — */
+.tc-fld--src .tc-fld__box { background-color: rgb(var(--acc-rgb) / .05); box-shadow: inset 0 0 0 1.5px rgb(var(--acc-rgb) / .55); }
+.js .tc-scene:not(.is-s2) .tc-fld--src .tc-fld__box { background-color: rgb(var(--acc-rgb) / 0); box-shadow: inset 0 0 0 1px rgba(9, 9, 11, .12); }
+.tc-cite { margin-left: 0; box-shadow: 0 0 0 2px rgb(var(--acc-rgb) / .22); transition: background-color .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease); }
+.js .tc-scene:not(.is-s1) .tc-cite { background-color: var(--ui-fill); color: var(--ui-ink-60); box-shadow: none; }
+
+/* the source quote, beside the field like the app's quote tooltip: its right edge 24 units left of the panel */
+.tc-src { position: absolute; z-index: 3; right: calc(100% + 50 * var(--f)); top: calc(36 * var(--f)); width: calc(280 * var(--f)); transform: translateY(-50%); }   /* centred on the value box */
+.tc-src__q { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(16 * var(--f)); border-radius: calc(14 * var(--f)); }
+.tc-src__q::after {                              /* the caret, towards the stage it supports */
+  content: ""; position: absolute; right: calc(-4 * var(--f)); top: 50%;
+  width: calc(10 * var(--f)); height: calc(10 * var(--f)); min-width: 8px; min-height: 8px;
+  border-radius: 2px; background: #13161A; transform: translateY(-50%) rotate(45deg);
+}
+.tc-src__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; color: rgba(255, 255, 255, .82); }
+.tc-src__q .ui-quote__text { margin-top: calc(10 * var(--f)); font: 500 max(13px, calc(16.5 * var(--f)))/1.4 var(--jakarta); letter-spacing: -.005em; color: #fff; }
+
+/* the sync button waits: held back until the update is ticked, then available (the final state) */
+.tc-pan__btn {
+  margin-top: calc(12 * var(--f)); height: calc(40 * var(--f));
+  border-radius: calc(12 * var(--f));
+  transition: opacity .45s var(--ease), transform .2s var(--ease), background-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.js .tc-scene:not(.is-s6) .tc-pan__btn { opacity: .42; }
+
+/* ---------- the three controls as text under the stage ---------- */
+.tc-ctrl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: calc(32 * var(--f)); margin-top: calc(28 * var(--f)); }
+.tc-ctrl__item {                                 /* number and title on one line, the description under both */
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; align-content: start;
+  column-gap: calc(12 * var(--f)); row-gap: calc(8 * var(--f));
+  padding: calc(20 * var(--f)) calc(4 * var(--f)) 0;
+  border-top: 1px solid var(--line);
+}
+.tc-ctrl__num {
+  display: grid; place-items: center;
+  min-width: calc(34 * var(--f)); height: calc(26 * var(--f)); padding: 0 calc(8 * var(--f));
+  border-radius: 99px;
+  background: #fff; box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .3);
+  font: 600 max(11px, calc(12 * var(--f)))/1 var(--inter); font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  color: var(--acc-ink);
+}
+.tc-ctrl__title { font: 500 calc(18 * var(--f))/1.35 var(--jakarta); letter-spacing: -.01em; }
+.tc-ctrl__text { grid-column: 1 / -1; font: 400 calc(15 * var(--f))/1.45 var(--inter); color: var(--ink-70); text-wrap: pretty; }   /* ink-70: 6.2:1 on the paper */
+
+/* ==========================================================================
+   SECURITY AT A GLANCE — the home's enterprise-evaluation panel opened up: six checks on one white sheet,
+   the home's marks on paper squares, hairlines between them
+   ========================================================================== */
+.tc-chk {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: calc(56 * var(--f));
+  border-radius: calc(28 * var(--f));
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(19, 22, 26, .06);
+}
+.tc-chk__item { padding: calc(36 * var(--f)) calc(36 * var(--f)) calc(40 * var(--f)); border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+.tc-chk__item:nth-child(-n + 3) { border-top: 0; }    /* the first row */
+.tc-chk__item:nth-child(3n + 1) { border-left: 0; }   /* the first column */
+.tc-chk__title { margin-top: calc(24 * var(--f)); font: 500 calc(18 * var(--f))/1.3 var(--jakarta); letter-spacing: -.01em; }
+.tc-chk__text { margin-top: calc(6 * var(--f)); font: 400 calc(14.5 * var(--f))/1.5 var(--inter); color: var(--ink-60); text-wrap: pretty; }   /* on white: 4.7:1 */
+/* the hero's "See the security checks" lands with the eyebrow about 24f under the nav, not after the section's 320f top space */
+#security-checks { scroll-margin-top: calc(-232 * var(--f)); }
+
+/* ==========================================================================
+   DATA FLOW — the meeting platforms, TerraSales on AWS, Salesforce: one column of boxes, each hop labelled with
+   how that connection is authorized. As the stage plays, the light runs down a hop, then the next box arrives.
+   ========================================================================== */
+.tc-flow.ctx__stage { display: flex; align-items: center; justify-content: center; padding: calc(36 * var(--f)) calc(48 * var(--f)) calc(52 * var(--f)); }
+.tc-flow__col { position: relative; z-index: 1; width: 100%; max-width: calc(400 * var(--f)); display: flex; flex-direction: column; }
+.tc-node { padding: calc(14 * var(--f)) calc(16 * var(--f)); border-radius: calc(18 * var(--f)); }
+.tc-node__logos { flex: none; display: flex; }   /* the three meeting apps, overlapping like avatars */
+.tc-node__logos > span {
+  display: grid; place-items: center;
+  width: calc(30 * var(--f)); height: calc(30 * var(--f)); min-width: 24px; min-height: 24px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 calc(2 * var(--f)) #fff, 0 0 0 calc(3 * var(--f)) var(--ui-line);
+}
+.tc-node__logos > span + span { margin-left: calc(-7 * var(--f)); }
+.tc-node__logos img { width: 56%; height: auto; }
+.tc-node__mark {                                 /* TerraSales' own mark, on the tone like the app's section icons */
+  flex: none; display: grid; place-items: center;
+  width: calc(30 * var(--f)); height: calc(30 * var(--f)); min-width: 24px; min-height: 24px;
+  border-radius: calc(9 * var(--f));
+  background: rgb(var(--acc-rgb) / .12);
+}
+.tc-node__mark img { width: 60%; height: auto; }
+.tc-node__facts { margin-top: calc(12 * var(--f)); padding-top: calc(4 * var(--f)); border-top: 1px solid var(--ui-line); }
+.tc-node__facts li { display: flex; align-items: center; gap: calc(10 * var(--f)); padding-top: calc(8 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.3 var(--ui-font); }
+.tc-node__ic {
+  flex: none; display: grid; place-items: center;
+  width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 22px; min-height: 22px;
+  border-radius: calc(7 * var(--f));
+  background: var(--ui-fill); color: var(--ui-ink-70);
+}
+.tc-node__ic svg { width: 58%; height: 58%; }
+.tc-node__ic img { width: 72%; height: auto; }   /* the AWS wordmark */
+
+/* a hop: the dashed wire the light runs down, and on it the pill naming how the connection is authorized */
+.tc-hop { position: relative; display: grid; place-items: center; height: calc(56 * var(--f)); }
+.tc-hop .ui-vline { position: absolute; left: 50%; top: 0; bottom: 0; height: auto; margin: 0; }
+.tc-hop__pill {
+  position: relative; z-index: 1;
+  height: calc(26 * var(--f)); min-height: 22px; gap: calc(6 * var(--f)); padding: 0 calc(11 * var(--f)) 0 calc(9 * var(--f));
+  background: #fff; color: var(--ui-ink-70);
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .16), 0 calc(8 * var(--f)) calc(16 * var(--f)) calc(-10 * var(--f)) rgb(var(--shade) / .45);
+}
+.tc-hop__pill svg { flex: none; width: calc(13 * var(--f)); height: calc(13 * var(--f)); min-width: 11px; min-height: 11px; color: var(--acc-ink); }
+
+/* ==========================================================================
+   AUDIT TRAIL — the activity log the hero's review leaves: one entry per action, who, the field, the change, when
+   ========================================================================== */
+.tc-logs.split__stage { display: flex; align-items: center; justify-content: center; padding: calc(36 * var(--f)) calc(48 * var(--f)) calc(52 * var(--f)); }
+.tc-log { position: relative; z-index: 1; max-width: calc(480 * var(--f)); border-radius: calc(18 * var(--f)); }
+.tc-log__hd { padding: calc(16 * var(--f)) calc(18 * var(--f)) calc(14 * var(--f)); }
+.tc-ev {                                         /* who and when on the first line, what changed under it */
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  column-gap: calc(12 * var(--f)); row-gap: calc(6 * var(--f));
+  padding: calc(14 * var(--f)) calc(18 * var(--f)) calc(15 * var(--f));
+  border-top: 1px solid var(--ui-line);
+}
+.tc-ev > .tc-av, .tc-ev > .ui-hd__ico { grid-row: 1 / span 2; align-self: start; width: calc(30 * var(--f)); height: calc(30 * var(--f)); min-width: 24px; min-height: 24px; border-radius: calc(9 * var(--f)); }
+.tc-ev__who { grid-column: 2; min-width: 0; font: 400 max(11px, calc(13 * var(--f)))/1.35 var(--ui-text); color: var(--ui-ink-70); }
+.tc-ev__who b { font-weight: 500; color: var(--ui-ink); }
+.tc-ev--sync .tc-ev__who b { color: var(--ui-green-ink); }   /* the sync itself, in the app's success ink */
+.tc-ev > .ui-time { grid-column: 3; grid-row: 1; }
+.tc-ev__what { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--f)) calc(8 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.3 var(--ui-font); }
+.tc-ev__val { font-weight: 400; color: var(--ui-ink-60); }   /* left out: the value stays out of the sync */
+.tc-ev__note { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+
+/* ==========================================================================
+   SOURCE EVIDENCE — a signal, and the transcript moment its source icon leads to
+   ========================================================================== */
+.tc-trace { width: 100%; max-width: calc(322 * var(--f)); display: flex; flex-direction: column; }
+.tc-trace__sig { padding: calc(12 * var(--f)) calc(12 * var(--f)) calc(12 * var(--f)) calc(14 * var(--f)); border-radius: calc(16 * var(--f)); }
+.tc-trace__hd {
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  padding-bottom: calc(10 * var(--f)); border-bottom: 1px solid var(--ui-line);
+  font: 500 max(10.5px, calc(12.5 * var(--f)))/1.2 var(--jakarta); color: var(--ui-ink-70);
+}
+.tc-trace__hd svg { flex: none; width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 12px; min-height: 12px; }
+.tc-trace__t { display: flex; align-items: center; gap: calc(7 * var(--f)); margin-top: calc(10 * var(--f)); font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--jakarta); }
+.tc-trace__t .ui-dot { width: calc(18 * var(--f)); height: calc(18 * var(--f)); }
+.tc-trace__t .ui-lt { width: calc(20 * var(--f)); height: calc(20 * var(--f)); font-size: max(10px, calc(10.5 * var(--f))); }
+.tc-trace__name { min-width: 0; }
+.tc-trace__src {                                 /* the source icon: lit, it leads to the transcript */
+  flex: none; margin-left: auto;
+  display: grid; place-items: center;
+  width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 22px; min-height: 22px;
+  border-radius: calc(7 * var(--f));
+  background-color: rgb(var(--acc-rgb) / .16); color: var(--acc-ink);
+  transition: background-color .35s var(--ease), color .35s var(--ease);
+}
+.tc-trace__src svg { width: 62%; height: 62%; }
+.js .tc-trace:not(.is-s1) .tc-trace__src { background-color: rgb(var(--acc-rgb) / 0); color: var(--ui-ink-60); }
+.tc-trace__wire { align-self: flex-end; height: calc(30 * var(--f)); margin: calc(6 * var(--f)) calc(25 * var(--f)) calc(6 * var(--f)) 0; }   /* under the source icon */
+.tc-trace__tr { padding: calc(12 * var(--f)) calc(14 * var(--f)) calc(14 * var(--f)); border-radius: calc(16 * var(--f)); }
+.tc-trace__who { display: flex; align-items: center; gap: calc(8 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.2 var(--jakarta); }
+.tc-trace__role { font: 400 max(10px, calc(12 * var(--f)))/1.2 var(--inter); color: var(--ui-ink-60); }
+.tc-trace__who .ui-time { margin-left: auto; }
+.tc-trace__q { margin-top: calc(10 * var(--f)); font: 400 max(12px, calc(15 * var(--f)))/1.5 var(--inter); }
+.tc-trace__q .ui-mark { --mk: var(--acc-rgb); }
+html:not(.js) .tc-trace .ui-mark { background-size: 100% 100%; }   /* no script: the highlight's final state */
+
+/* ==========================================================================
+   REVIEW BEFORE SYNC — the update groups; one is left out and the sync count follows
+   ========================================================================== */
+.tc-sel { width: 100%; max-width: calc(322 * var(--f)); }
+.tc-sel__card { padding: calc(8 * var(--f)) calc(10 * var(--f)) calc(10 * var(--f)); border-radius: calc(18 * var(--f)); }
+.tc-grp {
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  min-height: calc(48 * var(--f)); padding: calc(8 * var(--f)) calc(6 * var(--f)) calc(8 * var(--f)) calc(8 * var(--f));
+  border-radius: calc(10 * var(--f));
+  transition: background-color .4s var(--ease);
+}
+@media (min-width: 1181px) and (max-width: 1279px) {   /* the narrowest desktops: the group name keeps one line */
+  .tc-sel__card { padding-inline: calc(6 * var(--f)); }
+  .tc-grp { gap: calc(6 * var(--f)); }
+}
+.tc-grp + .tc-grp { margin-top: calc(2 * var(--f)); }
+.tc-grp__name { min-width: 0; font: 600 max(10px, calc(11 * var(--f)))/1.3 var(--inter); letter-spacing: .05em; text-transform: uppercase; color: var(--ui-ink-60); }
+.tc-grp__n { flex: none; font: 500 max(10px, calc(12 * var(--f)))/1 var(--inter); color: var(--ui-ink-60); }
+.tc-grp__n::before { content: "·"; margin-right: calc(6 * var(--f)); }   /* "Deal moving updates · 3", as in the app */
+.tc-grp__icos { flex: none; margin-left: auto; display: flex; }
+.tc-grp__icos .ui-upd__ico { width: calc(20 * var(--f)); height: calc(20 * var(--f)); min-width: 17px; min-height: 17px; box-shadow: 0 0 0 2px #fff; transition: opacity .4s var(--ease); }
+.tc-grp__icos .ui-upd__ico + .ui-upd__ico { margin-left: calc(-6 * var(--f)); }
+.tc-grp--off .tc-grp__icos .ui-upd__ico { opacity: .35; }
+/* the group left out was ticked as proposed until the reviewer unticks it; the pointer rests on it first */
+.js .tc-sel:not(.is-s2) .tc-grp--off .tc-grp__icos .ui-upd__ico { opacity: 1; }
+.js .tc-sel:not(.is-s2) .tc-grp--off .ui-check { background: var(--ui-btn); box-shadow: none; }
+.js .tc-sel:not(.is-s2) .tc-grp--off .ui-check::after { opacity: 1; transform: rotate(45deg); }
+.js .tc-sel.is-s1:not(.is-s3) .tc-grp--off { background-color: rgb(var(--acc-rgb) / .08); }
+
+.tc-sel__btn { margin-top: calc(8 * var(--f)); height: calc(40 * var(--f)); border-radius: calc(10 * var(--f)); }
+.tc-sel__lbl { white-space: nowrap; }
+.tc-sel__n { display: inline-grid; overflow: hidden; vertical-align: top; }   /* the count rolls from 5 to 3 */
+.tc-sel__was, .tc-sel__now { grid-area: 1 / 1; transition: transform .5s var(--ease-out), opacity .3s var(--ease); }
+.tc-sel__was { transform: translateY(-100%); opacity: 0; }
+.js .tc-sel:not(.is-s3) .tc-sel__was { transform: none; opacity: 1; }
+.js .tc-sel:not(.is-s3) .tc-sel__now { transform: translateY(100%); opacity: 0; }
+
+/* ==========================================================================
+   TEAM ROLES — the account with its role, then the open places to invite teammates
+   ========================================================================== */
+.tc-team { width: 100%; max-width: calc(300 * var(--f)); }
+.tc-team__card { padding: calc(16 * var(--f)) calc(16 * var(--f)) calc(18 * var(--f)); border-radius: calc(18 * var(--f)); }
+.tc-team__me { display: flex; align-items: center; gap: calc(12 * var(--f)); padding-bottom: calc(14 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.tc-team__me .tc-av { width: calc(38 * var(--f)); height: calc(38 * var(--f)); min-width: 30px; min-height: 30px; border-radius: calc(10 * var(--f)); }
+.tc-team__name { min-width: 0; font: 500 max(11px, calc(14.5 * var(--f)))/1.25 var(--jakarta); }
+.tc-team__role { margin-left: auto; }
+.tc-seats { display: flex; gap: calc(10 * var(--f)); margin-top: calc(14 * var(--f)); }
+.tc-seat {
+  display: grid; place-items: center;
+  width: calc(38 * var(--f)); height: calc(38 * var(--f)); min-width: 30px; min-height: 30px;
+  border: 1.2px dashed rgba(9, 9, 11, .3); border-radius: calc(10 * var(--f));
+  color: var(--ui-ink-60);
+}
+.tc-seat svg { width: 46%; height: 46%; }
+.js .tc-team .tc-seat { transition: opacity .55s var(--ease), transform .8s var(--ease-out), box-shadow .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease); }
+.js .tc-team .tc-seat:nth-child(2) { transition-delay: .08s; }
+.js .tc-team .tc-seat:nth-child(3) { transition-delay: .16s; }
+.js .tc-team .tc-seat:nth-child(4) { transition-delay: .24s; }
+.tc-seat.is-ping { border-color: rgb(var(--acc-rgb) / .7); color: var(--acc-ink); box-shadow: 0 0 0 calc(4 * var(--f)) rgb(var(--acc-rgb) / .2); }
+
+/* ==========================================================================
+   QUESTIONS SECURITY TEAMS ASK — white cards on the paper, in place of a stage
+   ========================================================================== */
+.tc-qa__title { font: 600 max(11px, calc(11.5 * var(--f)))/1.2 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-70); }
+.tc-qa__list { display: grid; gap: calc(12 * var(--f)); margin-top: calc(14 * var(--f)); }
+.tc-qa__item {
+  padding: calc(22 * var(--f)) calc(26 * var(--f)) calc(24 * var(--f));
+  border-radius: calc(18 * var(--f));
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(19, 22, 26, .06);
+}
+.tc-qa__item dt { font: 500 calc(17.5 * var(--f))/1.3 var(--jakarta); letter-spacing: -.005em; text-wrap: balance; }
+.tc-qa__item dd { margin-top: calc(8 * var(--f)); font: 400 calc(15 * var(--f))/1.55 var(--inter); color: var(--ink-60); text-wrap: pretty; }   /* on white: 4.7:1 */
+@media (min-width: 1181px) {                     /* the questions run long: the text and its button stay in view beside them */
+  .tc-faq { align-items: start; }
+  .tc-faq .ctx__text { position: sticky; top: calc(140 * var(--f)); }
+}
+
+/* ==========================================================================
+   ≤1180px — real px; the hero becomes one column, the source quote opens under its field
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .tc-hero.ph__stage { height: auto; }
+  .tc-scene { display: block; height: auto; width: 100%; max-width: 480px; margin: 0 auto; padding: 48px 24px 72px; }
+  .tc-col { width: auto; margin-left: 0; }
+  .tc-src { position: static; grid-row: 4; grid-column: 1 / -1; width: auto; margin-top: 18px; transform: none; }   /* the 01 pin clears the line above */
+  .tc-src__q::after { right: auto; left: 24px; top: -4px; transform: rotate(45deg); }
+  .tc-scene .stage__label { left: 24px; bottom: 24px; }
+
+  .tc-ctrl { column-gap: 20px; margin-top: 24px; }
+  .tc-ctrl__item { padding-top: 18px; }
+  .tc-ctrl__title { font-size: 17px; }
+
+  .tc-c1.cell__viz, .tc-c2.cell__viz, .tc-c3.cell__viz { height: auto; min-height: 280px; }
+
+  /* the checks in two columns: the hairlines follow the new rows */
+  .tc-chk { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; border-radius: 24px; }
+  .tc-chk__item, .tc-chk__item:nth-child(-n + 3), .tc-chk__item:nth-child(3n + 1) { padding: 28px 28px 32px; border-top: 1px solid var(--line-soft); border-left: 1px solid var(--line-soft); }
+  .tc-chk__item:nth-child(-n + 2) { border-top: 0; }
+  .tc-chk__item:nth-child(2n + 1) { border-left: 0; }
+  .tc-flow.ctx__stage, .tc-logs.split__stage { padding: 48px 24px 72px; }   /* the corner label clears the boxes */
+  .tc-flow__col { max-width: 420px; }
+  .tc-log { max-width: 520px; }
+  #security-checks { scroll-margin-top: -96px; }   /* the section's 184 px top space: the eyebrow lands about 24 px under the nav */
+}
+
+/* ≤780px — phone: the three controls stack, the cards take the width */
+@media (max-width: 780px) {
+  .tc-scene { padding: 36px 16px 64px; }
+  .tc-scene .stage__label { left: 16px; bottom: 22px; }
+  .tc-pan { padding: 8px; border-radius: 20px; }
+  .tc-upd { padding: 12px 12px 14px; }
+  .tc-pan__btn { margin-top: 10px; }
+  .tc-ctrl { grid-template-columns: minmax(0, 1fr); }
+  .tc-ctrl__item { padding: 16px 0 18px; }
+  .tc-ctrl__item:last-child { border-bottom: 1px solid var(--line); }
+  .tc-c1.cell__viz, .tc-c2.cell__viz, .tc-c3.cell__viz { padding: 24px 14px; }
+  /* the longest pill on the page ("For Salesforce admins, RevOps & security") may wrap on a narrow phone:
+     then it keeps rounded corners instead of becoming a two-line round pill, and its dot stays on the first line */
+  .page-tc .ctx__text .eb { max-width: 100%; height: auto; min-height: 31px; padding-top: 6px; padding-bottom: 6px; border-radius: 16px; white-space: normal; }
+  .page-tc .ctx__text .eb i { align-self: flex-start; margin-top: 2px; }
+  .tc-qa__item { padding: 18px 18px 20px; border-radius: 16px; }
+
+  /* the checks in one column, each like the home's fact row: the mark beside its title and text */
+  .tc-chk { grid-template-columns: minmax(0, 1fr); }
+  .tc-chk__item:nth-child(n) {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 16px; align-items: center;
+    padding: 22px 20px 24px; border-left: 0; border-top: 1px solid var(--line-soft);
+  }
+  .tc-chk__item:first-child { border-top: 0; }
+  .tc-chk__title { margin-top: 0; align-self: end; }
+  .tc-chk__text { margin-top: 4px; align-self: start; }
+  .tc-flow.ctx__stage, .tc-logs.split__stage { padding: 36px 16px 64px; }
+  .tc-ev { padding: 12px 14px 13px; column-gap: 10px; }
+  .tc-ev .ui-chg { white-space: normal; flex-wrap: wrap; }   /* a long next step wraps under its old value */
+  /* the platforms and the record wrap after a comma or a dot instead of losing their end to an ellipsis (as on Deal signals) */
+  .tc-node .ui-hd__meta, .tc-log__hd .ui-hd__meta { white-space: normal; }
+  .tc-log__hd { padding-inline: 14px; }              /* the header's icon and pill line up with the rows' avatars and times */
+  .tc-ev__who b { white-space: nowrap; }             /* "Next step", "Close date", "Alex Rivera" keep together when a title wraps */
+  #security-checks { scroll-margin-top: -52px; }     /* the section's 136 px top space */
+}
+
+/* ==========================================================================
+   Reduced motion — site.js shows the final state at once; nothing moves
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .tc-acct, .tc-fld__box, .tc-cite, .tc-pan__btn, .tc-trace__src, .tc-grp, .tc-grp__icos .ui-upd__ico,
+  .tc-sel__was, .tc-sel__now, .js .tc-team .tc-seat {
+    transition: none !important; animation: none !important;
+  }
+}
