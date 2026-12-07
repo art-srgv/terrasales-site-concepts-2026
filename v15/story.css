@@ -1,0 +1,200 @@
+/* ==========================================================================
+   THE STORY — under the hero's clouds (index.html #story, drawn by story.js).
+   One lap of one deal on the paper of the page: the track, three stations,
+   the buyer's words, the Salesforce update. One continuous camera, no cuts.
+   Everything is sized in frame units (--f), so it stays sharp at any size.
+   Wide screens with JavaScript only; at 1180px and below (and without
+   JavaScript) the hero keeps its workflow row and this section is hidden.
+   ========================================================================== */
+.story { display: none; }
+
+@media (min-width: 1181px) {
+  .js .hc { z-index: 1; }                        /* the hero's mist lies over the top of the story */
+  .js .story {
+    display: block; position: relative; z-index: 0;
+    margin-top: calc(-210 * var(--f));
+    padding: calc(170 * var(--f)) 0 calc(40 * var(--f));
+    overflow: hidden;
+    scroll-margin-top: calc(-96 * var(--f));    /* "See how it works" lands with the frame just under the nav */
+  }
+
+  .story__title {                                /* the story's name, for screen readers */
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  .story__stage {
+    position: relative;
+    width: calc(1600 * var(--f)); height: calc(690 * var(--f));
+    margin: 0 auto;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    color: var(--ink);
+  }
+  .story__world { position: absolute; inset: 0; transition: opacity .1s linear; }
+  .story__bg {                                   /* squared paper far behind the lap: it drifts at half the camera's pace */
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at center, rgba(19, 22, 26, .16) 0, rgba(19, 22, 26, .16) calc(1.3 * var(--f)), rgba(19, 22, 26, 0) calc(2 * var(--f))),
+      linear-gradient(rgba(19, 22, 26, .045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(19, 22, 26, .045) 1px, transparent 1px);
+    background-size: calc(240 * var(--f)) calc(240 * var(--f)), calc(60 * var(--f)) calc(60 * var(--f)), calc(60 * var(--f)) calc(60 * var(--f));
+    -webkit-mask-image: radial-gradient(60% 70% at 50% 52%, #000 25%, transparent 85%);
+    mask-image: radial-gradient(60% 70% at 50% 52%, #000 25%, transparent 85%);
+  }
+  .story__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .story .a { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+
+  /* ---------- the web meeting that starts it (Google Meet or Microsoft Teams) ---------- */
+  .sy-meet {
+    width: calc(430 * var(--f)); padding: calc(12 * var(--f)) calc(12 * var(--f)) calc(14 * var(--f));   /* the call's full name fits beside the timer */
+    border-radius: calc(20 * var(--f)); background: #fff; color: var(--ink);
+    box-shadow: 0 0 0 1px rgba(19, 22, 26, .07), 0 calc(24 * var(--f)) calc(48 * var(--f)) calc(-22 * var(--f)) rgba(166, 62, 30, .3);
+  }
+  .sy-meet__bar { display: flex; align-items: center; gap: calc(10 * var(--f)); padding: 0 calc(2 * var(--f)) calc(12 * var(--f)); }
+  .sy-meet__apps {                               /* the two meeting apps, each logo whole at its own shape, then a hairline before the title */
+    display: inline-flex; align-items: center; gap: calc(9 * var(--f)); flex: none;
+    padding-right: calc(12 * var(--f)); border-right: 1px solid rgba(19, 22, 26, .12);
+  }
+  .sy-meet__apps img { display: block; width: auto; height: calc(19 * var(--f)); }
+  .sy-meet__apps .is-meet { height: calc(17 * var(--f)); }   /* the wider mark, a step down so the two read the same size */
+  .sy-meet__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 calc(13.5 * var(--f))/1.2 var(--jakarta); letter-spacing: -.005em; }
+  .sy-meet__rec {
+    display: inline-flex; align-items: center; gap: calc(6 * var(--f)); flex: none;
+    height: calc(24 * var(--f)); padding: 0 calc(9 * var(--f)); border-radius: 99px; background: rgba(229, 72, 77, .08);
+    font: 600 calc(11 * var(--f))/1 var(--jakarta); letter-spacing: .1em; text-transform: uppercase; color: #C42B31; white-space: nowrap;
+  }
+  .sy-meet__rec i { width: calc(7 * var(--f)); height: calc(7 * var(--f)); border-radius: 50%; background: #E5484D; }
+  .sy-meet__rec b { font: 500 calc(11.5 * var(--f))/1 var(--inter); letter-spacing: .02em; text-transform: none; color: var(--ink-60); font-variant-numeric: tabular-nums; }
+  .sy-meet__off { display: none; }
+  .sy-meet.is-ended .sy-meet__rec { background: rgba(19, 22, 26, .05); color: var(--ink-50); }
+  .sy-meet.is-ended .sy-meet__rec i { background: rgba(19, 22, 26, .28); }
+  .sy-meet.is-ended .sy-meet__on { display: none; }
+  .sy-meet.is-ended .sy-meet__off { display: inline; }
+  .sy-meet__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(8 * var(--f)); }
+  .sy-meet__tile { position: relative; display: grid; place-items: center; height: calc(86 * var(--f)); border-radius: calc(12 * var(--f)); background: #F3F4F6; }
+  .sy-meet__tile.is-talking { background: #FFF4EF; box-shadow: inset 0 0 0 calc(1.5 * var(--f)) #FF8A66; }
+  .sy-meet__av { display: grid; place-items: center; width: calc(38 * var(--f)); height: calc(38 * var(--f)); margin-top: calc(-14 * var(--f)); border-radius: 50%; background: var(--av); color: var(--av-ink); font: 600 calc(13 * var(--f))/1 var(--jakarta); }
+  .sy-meet__name { position: absolute; left: calc(9 * var(--f)); bottom: calc(8 * var(--f)); display: inline-flex; align-items: center; gap: calc(6 * var(--f)); white-space: nowrap; font: 500 calc(11.5 * var(--f))/1 var(--inter); color: var(--ink-70); }
+  .sy-meet__wave { display: none; align-items: center; gap: calc(1.5 * var(--f)); height: calc(10 * var(--f)); }
+  .sy-meet__tile.is-talking .sy-meet__wave { display: inline-flex; }
+  .sy-meet__wave i { width: calc(2 * var(--f)); height: calc(10 * var(--f)); border-radius: 2px; background: #FF8A66; transform-origin: 50% 50%; }
+  .sy-meet__ctl { display: flex; justify-content: center; gap: calc(8 * var(--f)); padding-top: calc(12 * var(--f)); }
+  .sy-meet__ctl i { display: grid; place-items: center; width: calc(32 * var(--f)); height: calc(32 * var(--f)); border-radius: 50%; background: #F3F4F6; color: var(--ink-60); }
+  .sy-meet__ctl svg { width: calc(16 * var(--f)); height: calc(16 * var(--f)); }
+  .sy-meet__ctl .sy-meet__end { width: calc(48 * var(--f)); border-radius: 99px; background: #E5484D; color: #fff; }
+
+  /* ---------- the buyer's words: heard (italic, unsaved), then captured (upright, tagged) ---------- */
+  .sy-q { white-space: nowrap; transform-origin: 0 50%; }
+  .sy-q--r { text-align: right; transform-origin: 100% 50%; }
+  .sy-q__t { margin: 0; font: 400 calc(32 * var(--f))/1.18 var(--serif); letter-spacing: -.006em; color: var(--ink); }
+  .sy-q--heard .sy-q__t { font-style: italic; font-size: calc(30 * var(--f)); color: rgba(19, 22, 26, .62); }
+  .sy-q__who { display: block; margin-top: calc(8 * var(--f)); font: 400 calc(13.5 * var(--f))/1.2 var(--inter); color: var(--ink-50); }
+  .sy-q--heard { -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--wipe, 0%) - 10%), #000 calc(var(--wipe, 0%) + 2%)); mask-image: linear-gradient(90deg, transparent calc(var(--wipe, 0%) - 10%), #000 calc(var(--wipe, 0%) + 2%)); }
+  .sy-chip {
+    display: inline-flex; align-items: center; gap: calc(9 * var(--f));
+    height: calc(32 * var(--f)); margin-top: calc(12 * var(--f)); padding: 0 calc(13 * var(--f)) 0 calc(12 * var(--f));
+    border-radius: 99px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(19, 22, 26, .08), 0 calc(10 * var(--f)) calc(22 * var(--f)) calc(-12 * var(--f)) rgba(166, 62, 30, .4);
+    font: 600 calc(13 * var(--f))/1 var(--jakarta); letter-spacing: -.005em; color: var(--ink-70);   /* Title Case, as event labels are in the app */
+  }
+  .sy-chip i { width: calc(6 * var(--f)); height: calc(6 * var(--f)); border-radius: 50%; background: #FF8A66; }
+  .sy-chip i.is-pos { background: #14C070; }   /* the app's event colours: positive green, neutral grey */
+  .sy-chip i.is-neu { background: #9D9D9D; }
+  .sy-chip b { padding-left: calc(9 * var(--f)); border-left: 1px solid rgba(19, 22, 26, .12); font: 500 calc(12.5 * var(--f))/1 var(--inter); letter-spacing: .02em; color: var(--ink-50); font-variant-numeric: tabular-nums; }
+  .sy-frag { width: calc(9 * var(--f)); height: calc(2 * var(--f)); border-radius: 2px; background: rgba(19, 22, 26, .38); }
+  .sy-frag.is-tone { background: #FF8A66; }
+
+  /* ---------- stations: a white disc, the line glyph, lit in the station's tone ---------- */
+  .sy-st { width: 0; height: 0; }
+  .sy-st__halo { position: absolute; left: calc(-150 * var(--f)); top: calc(-150 * var(--f)); width: calc(300 * var(--f)); height: calc(300 * var(--f)); border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--tone) / .26), rgb(var(--tone) / .08) 50%, rgb(var(--tone) / 0)); opacity: 0; }
+  .sy-st__disc {
+    position: absolute; left: calc(-40 * var(--f)); top: calc(-40 * var(--f)); width: calc(80 * var(--f)); height: calc(80 * var(--f));
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 1px rgba(19, 22, 26, .08), 0 calc(16 * var(--f)) calc(34 * var(--f)) calc(-16 * var(--f)) rgb(var(--shade) / .45);
+  }
+  .sy-st__ring { position: absolute; inset: calc(-1 * var(--f)); border-radius: 50%; box-shadow: 0 0 0 calc(1.5 * var(--f)) rgb(var(--tone)), 0 0 0 calc(7 * var(--f)) rgb(var(--tone) / .14); opacity: 0; }
+  .sy-st__pulse { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px rgb(var(--tone) / .7); opacity: 0; }
+  .sy-st__glyph { position: absolute; left: 50%; top: 50%; width: calc(32 * var(--f)); height: calc(32 * var(--f)); margin: calc(-16 * var(--f)) 0 0 calc(-16 * var(--f)); }
+  .sy-st__glyph svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sy-st__glyph path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sy-st__glyph .g-ghost path { stroke: rgba(19, 22, 26, .26); }
+  .sy-st__glyph .g-live path { stroke: var(--ink); stroke-dasharray: 1 1; }
+  .sy-st__glyph .g-live .ac { stroke: rgb(var(--tone-ink)); }
+
+  /* the chapter title under (or over) its station */
+  .sy-ct { width: calc(640 * var(--f)); text-align: center; }
+  .sy-ct__t { margin: 0; font: 400 calc(40 * var(--f))/1.1 var(--serif); letter-spacing: -.01em; color: var(--ink); white-space: nowrap; }
+  .sy-ct__s { margin: calc(10 * var(--f)) 0 0; font: 500 calc(16 * var(--f))/1.3 var(--jakarta); color: var(--ink-70); white-space: nowrap; }
+  .sy-ct__s i { display: inline-block; width: calc(7 * var(--f)); height: calc(7 * var(--f)); margin-right: calc(9 * var(--f)); border-radius: 50%; background: rgb(var(--tone)); vertical-align: calc(1 * var(--f)); }
+
+  /* the meetings on the climb */
+  .sy-dt__dot { position: absolute; left: calc(-6 * var(--f)); top: calc(-6 * var(--f)); width: calc(12 * var(--f)); height: calc(12 * var(--f)); border-radius: 50%; background: #fff; box-shadow: 0 0 0 calc(1.5 * var(--f)) rgb(199 146 255), 0 0 0 calc(6 * var(--f)) rgb(199 146 255 / .16); }
+  .sy-dt__l { position: absolute; right: calc(16 * var(--f)); bottom: calc(14 * var(--f)); text-align: right; white-space: nowrap; font: 600 calc(13 * var(--f))/1 var(--jakarta); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-70); }
+  .sy-dt__l em { display: block; margin-top: calc(7 * var(--f)); font: 400 calc(13.5 * var(--f))/1.2 var(--inter); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--ink-50); }
+
+  /* the light that runs the line */
+  .sy-head { width: 0; height: 0; }
+  .sy-head i { position: absolute; left: calc(-7 * var(--f)); top: calc(-7 * var(--f)); width: calc(14 * var(--f)); height: calc(14 * var(--f)); border-radius: 50%; background: #fff; box-shadow: 0 0 0 calc(3 * var(--f)) rgb(var(--tone)), 0 0 calc(22 * var(--f)) calc(6 * var(--f)) rgb(var(--tone) / .5); }
+
+  /* the Salesforce update, as on the hero card */
+  .sy-hang { width: 0; border-left: 1px dashed rgba(19, 22, 26, .3); transform-origin: 50% 0; }
+  .sy-pod {
+    display: flex; align-items: center; gap: calc(12 * var(--f));
+    width: calc(330 * var(--f)); height: calc(62 * var(--f));
+    padding: 0 calc(16 * var(--f)) 0 calc(11 * var(--f)); border-radius: 99px;
+    background: #fff; color: var(--ink); transform-origin: 50% 0;
+    box-shadow: 0 0 0 1px rgba(61, 121, 255, .28), 0 calc(22 * var(--f)) calc(44 * var(--f)) calc(-20 * var(--f)) rgba(34, 76, 178, .45);
+  }
+  .sy-pod__ico { display: grid; place-items: center; flex: none; width: calc(40 * var(--f)); height: calc(40 * var(--f)); border-radius: 50%; background: rgba(0, 161, 224, .1); }
+  .sy-pod__ico img { width: calc(24 * var(--f)); height: auto; display: block; }
+  .sy-pod__tt { display: flex; flex-direction: column; gap: calc(3 * var(--f)); min-width: 0; }
+  .sy-pod__main { font: 500 calc(16 * var(--f))/1.2 var(--jakarta); letter-spacing: -.005em; white-space: nowrap; }
+  .sy-pod__meta { position: relative; height: calc(16 * var(--f)); font: 400 calc(13 * var(--f))/1.25 var(--inter); white-space: nowrap; }
+  .sy-pod__meta span { position: absolute; left: 0; top: 0; }
+  .sy-pod__todo { color: var(--ink-60); }
+  .sy-pod__done { color: #0A7A44; }
+  .sy-pod__check { position: relative; flex: none; width: calc(24 * var(--f)); height: calc(24 * var(--f)); margin-left: auto; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(19, 22, 26, .18); }
+  .sy-pod__fill { position: absolute; inset: 0; border-radius: 50%; background: #12A05C; }
+  .sy-pod__tick { position: absolute; left: 36%; top: 23%; width: 28%; height: 46%; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+
+  /* the finish line: a chequered strip across the track, named */
+  .sy-flag__g { display: grid; grid-template-columns: repeat(3, calc(7 * var(--f))); grid-auto-rows: calc(7 * var(--f)); box-shadow: 0 0 0 1px rgba(19, 22, 26, .12); }
+  .sy-flag__g i { background: var(--ink); }
+  .sy-flag__g i:nth-child(2n) { background: #fff; }
+  .sy-flag__l { position: absolute; left: 50%; bottom: calc(100% + 10 * var(--f)); transform: translateX(-50%); white-space: nowrap; font: 600 calc(13 * var(--f))/1 var(--jakarta); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-50); }
+
+  /* the telemetry line, top left of the frame */
+  .story .sy-hud { left: calc(132 * var(--f)); top: calc(66 * var(--f)); display: flex; align-items: center; gap: calc(12 * var(--f)); white-space: nowrap; font: 600 calc(13 * var(--f))/1 var(--jakarta); letter-spacing: .16em; text-transform: uppercase; }
+  .sy-hud__mark { width: calc(22 * var(--f)); height: 2px; border-radius: 2px; background: rgb(var(--tone)); }
+  .sy-hud__lead { color: var(--ink-50); }
+  .sy-hud__main { color: var(--ink); }
+  .sy-hud__cup { width: calc(18 * var(--f)); height: calc(18 * var(--f)); margin-left: calc(-2 * var(--f)); color: rgb(var(--tone)); }
+
+  /* pause / play (WCAG 2.2.2), bottom right of the frame */
+  .story__play {
+    position: absolute; z-index: 2; right: calc(50% - 760 * var(--f)); bottom: calc(52 * var(--f));
+    display: grid; place-items: center;
+    width: calc(40 * var(--f)); height: calc(40 * var(--f)); min-width: 32px; min-height: 32px; padding: 0;
+    border: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255, 255, 255, .7); color: var(--ink-70);
+    box-shadow: 0 0 0 1px rgba(19, 22, 26, .1);
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .story__play:hover { background: #fff; color: var(--ink); }
+  .story__play:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .story__play svg { width: calc(12 * var(--f)); height: calc(12 * var(--f)); }
+  .story__play .i-play, .story__play .i-replay, .story__play-l, .story__play.is-paused .i-pause { display: none; }
+  .story__play.is-paused .i-play { display: block; }
+  /* after the one play: the last frame holds, and the button offers it again */
+  .story__play.is-done {
+    grid-auto-flow: column; gap: calc(8 * var(--f)); width: auto; padding: 0 calc(18 * var(--f)) 0 calc(15 * var(--f));
+    border-radius: 99px; background: #fff; color: var(--ink);
+    box-shadow: 0 0 0 1px rgba(19, 22, 26, .1), 0 calc(12 * var(--f)) calc(26 * var(--f)) calc(-14 * var(--f)) rgba(34, 76, 178, .35);
+  }
+  .story__play.is-done .i-pause, .story__play.is-done .i-play { display: none; }
+  .story__play.is-done .i-replay { display: block; width: calc(14 * var(--f)); height: calc(14 * var(--f)); }
+  .story__play.is-done .story__play-l { display: inline; font: 500 calc(14 * var(--f))/1 var(--jakarta); }
+  .story.is-still .story__play { display: none; }
+}
