@@ -1,0 +1,368 @@
+/* Conversation intelligence — this page's product visuals in index.html. Prefix: .ci-
+   Hero: a call transcript; three moments light up one by one and each becomes a card of buyer evidence.
+   Cells: the meeting record (summary + the call's parts) · decisions and objections (with a source quote) · commitments.
+   Context: white cards on the paper itself (no backing), one conversation carried down a connector into the deal's
+   structured evidence.
+   Desktop sizes are N * var(--f) on the 1600 × 900 frame; ≤1180px everything flows in real px.
+   Pillar colours come from the tone and palette tokens only (--card, --acc, --acc-rgb, --acc-ink, --shade);
+   no text sits straight on a stage colour, and the hero's wiring follows the palette look.
+   Every stage's final state is the default; .js + "step not reached yet" holds the start state. */
+
+/* ---------- shared on this page ---------- */
+.ci-label {                                       /* a short caps label (words from the page copy): on a white chip in the hero, on the paper in the context block */
+  font: 600 max(10px, calc(11 * var(--f)))/1.2 var(--inter);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-70);                           /* 5.9:1 or more on the chip in every palette look, 6.2:1 on the paper */
+}
+.ci-ev .ui-kick { color: var(--ui-ink-60); }      /* ui.css kicker is ink-45: too light for text */
+
+/* ==========================================================================
+   HERO — fixed geometry on the 1200 × 620 stage; the wires are drawn in the same units
+   transcript x 60–600, turns' text lines at y 287 / 361 / 435
+   evidence cards x 760–1140, tops 83 / 251 / 419, item rows at y 193 / 361 / 529
+   steps: 1 transcript · 2 mark · 3 wire + Objections · 4 mark · 5 wire + Decisions · 6 mark · 7 wire + Next steps
+   ========================================================================== */
+.ci-hero.ph__stage { height: calc(620 * var(--f)); }
+/* the wiring follows the palette look: white on the Classic and Deep stages; the Light and Gradient stages
+   are too pale for white, so there the dashes take the stage's shade and the light takes its ink */
+.ci-hero { --ci-path: rgba(255, 255, 255, .9); --ci-lit: #fff; --ci-glow: #fff; }
+:is(html[data-palette="light"], html[data-palette="gradient"]) .ci-hero {
+  --ci-path: rgb(var(--shade) / .5); --ci-lit: var(--acc-ink); --ci-glow: rgb(var(--acc-rgb) / .5);
+}
+.ci-flow { position: absolute; inset: 0; }
+.ci-flow > .ci-label {                            /* the stage's caption on a white chip, its edge on the transcript's edge */
+  position: absolute; left: calc(60 * var(--f)); top: calc(45 * var(--f));
+  display: inline-flex; align-items: center;
+  height: calc(24 * var(--f)); padding: 0 calc(10 * var(--f)) 0 calc(11 * var(--f));   /* the right side gives back the letter-spacing after the last letter */
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .8);
+}
+
+/* the transcript */
+.ci-tr {
+  position: absolute; z-index: 1;
+  left: calc(60 * var(--f)); top: calc(83 * var(--f));
+  width: calc(540 * var(--f)); height: calc(383 * var(--f));
+  padding: calc(18 * var(--f)) calc(22 * var(--f)) calc(10 * var(--f));
+}
+.ci-tr__hd { height: calc(36 * var(--f)); }
+.ci-tr__hd .ui-meet__ico svg { width: calc(16 * var(--f)); height: calc(16 * var(--f)); }
+.ci-tr__body { margin-top: calc(16 * var(--f)); padding-top: calc(6 * var(--f)); border-top: 1px solid var(--ui-line); }
+.ci-turn { height: calc(74 * var(--f)); padding-top: calc(12 * var(--f)); align-content: start; }   /* no row stretch: keeps each text line on its wire */
+.ci-turn .ui-av { width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 0; min-height: 0; font-size: max(10px, calc(10.5 * var(--f))); }
+.ci-turn .ui-tr__who { height: calc(26 * var(--f)); gap: calc(8 * var(--f)); font-size: max(11px, calc(13 * var(--f))); }
+.ci-turn .ui-tr__text {
+  margin-top: calc(4 * var(--f));
+  font-size: max(11px, calc(14 * var(--f))); line-height: max(16px, calc(22 * var(--f)));
+  white-space: nowrap;                            /* one line each on desktop, so the wires meet their line */
+}
+.ci-turn .ui-time { transition: background-color .5s var(--ease), color .5s var(--ease); }
+.ci-turn--1 .ui-time, .ci-turn--2 .ui-time, .ci-turn--3 .ui-time { background: rgb(var(--acc-rgb) / .18); color: var(--acc-ink); }
+.ci-flow .ui-mark { background-size: 100% 100%; }
+
+/* the three cards of buyer evidence */
+.ci-ev {
+  position: absolute; z-index: 1;
+  left: calc(760 * var(--f)); width: calc(380 * var(--f)); height: calc(150 * var(--f));
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.ci-ev--1 { top: calc(83 * var(--f)); }
+.ci-ev--2 { top: calc(251 * var(--f)); }
+.ci-ev--3 { top: calc(419 * var(--f)); }
+.js .ci-flow .ci-ev.st { transition-delay: .35s; }          /* rises as the light arrives */
+.ci-ev__top { flex: none; height: calc(89 * var(--f)); padding: calc(16 * var(--f)) calc(18 * var(--f)) 0; }
+.ci-ev .ui-kick { font-size: max(10px, calc(10.5 * var(--f))); line-height: max(12px, calc(13 * var(--f))); }
+.ci-ev__title { margin-top: calc(8 * var(--f)); font: 500 max(12px, calc(15 * var(--f)))/max(15px, calc(19 * var(--f))) var(--ui-font); letter-spacing: -.005em; }
+.ci-ev__sub { margin-top: calc(3 * var(--f)); font: 400 max(10px, calc(12.5 * var(--f)))/max(13px, calc(16 * var(--f))) var(--ui-text); color: var(--ui-ink-60); }
+.ci-ev__item {
+  flex: none; height: calc(61 * var(--f));
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-content: center; align-items: center;
+  column-gap: calc(10 * var(--f)); row-gap: calc(3 * var(--f));
+  padding: 0 calc(18 * var(--f));
+  background: var(--ui-fill);
+  border-top: 1px solid var(--ui-line);
+}
+.ci-ev__name { min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/max(15px, calc(20 * var(--f))) var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-ev__meta { grid-column: 2 / -1; font: 400 max(10px, calc(12 * var(--f)))/max(13px, calc(15 * var(--f))) var(--ui-text); color: var(--ui-ink-60); }
+.ci-ev__item .ui-time { background: #fff; box-shadow: inset 0 0 0 1px var(--ui-line); }
+.ci-ev__item .ui-av { width: calc(22 * var(--f)); height: calc(22 * var(--f)); min-width: 18px; min-height: 18px; font-size: max(10px, calc(9.5 * var(--f))); }
+
+/* the wires: a dashed line, a port at each end, and a light that runs once along it */
+.ci-wires { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ci-w1, .ci-w3 { --len: 194px; }
+.ci-w2 { --len: 160px; }
+.ci-w__base { fill: none; stroke: var(--ci-path); stroke-width: 1.5; stroke-dasharray: 4 5; transition: opacity .5s var(--ease) .25s; }
+.ci-w__lit { fill: none; stroke: var(--ci-lit); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 22px 400px; stroke-dashoffset: 22px; opacity: 0; }
+.ci-w__port {
+  fill: #fff; stroke: var(--acc-ink); stroke-width: 1.5;
+  transform-box: fill-box; transform-origin: center;
+  transition: opacity .35s var(--ease), transform .5s var(--ease-out);
+  transition-delay: .45s;                         /* after the highlight has swept */
+}
+.ci-w__port--b { transition-delay: .7s; }         /* when the light lands */
+.ci-flow.is-s3 .ci-w1 .ci-w__lit,
+.ci-flow.is-s5 .ci-w2 .ci-w__lit,
+.ci-flow.is-s7 .ci-w3 .ci-w__lit { animation: ci-travel .95s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes ci-travel {
+  0%   { stroke-dashoffset: 22px; opacity: 0; }
+  12%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { stroke-dashoffset: calc(var(--len) * -1); opacity: 0; }
+}
+
+/* stacked layouts only: one vertical line, lit for each of the three cards */
+.ci-flow__vline { display: none; border-left-color: var(--ci-path); }
+.ci-flow__vline::after { background: var(--ci-lit); box-shadow: 0 0 calc(10 * var(--f)) var(--ci-glow); }
+.ci-flow.is-s3 .ci-flow__vline::after { animation: ci-drop-a .9s var(--ease) forwards; }
+.ci-flow.is-s5 .ci-flow__vline::after { animation-name: ci-drop-b; }   /* a new name restarts the light */
+.ci-flow.is-s7 .ci-flow__vline::after { animation-name: ci-drop-c; }
+@keyframes ci-drop-a { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes ci-drop-b { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes ci-drop-c { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* start state, held until each step */
+.js .ci-flow:not(.is-s2) .ci-m1,
+.js .ci-flow:not(.is-s4) .ci-m2,
+.js .ci-flow:not(.is-s6) .ci-m3 { background-size: 0 100%; }
+.js .ci-flow:not(.is-s2) .ci-turn--1 .ui-time,
+.js .ci-flow:not(.is-s4) .ci-turn--2 .ui-time,
+.js .ci-flow:not(.is-s6) .ci-turn--3 .ui-time { background: var(--ui-fill); color: var(--ui-ink-60); }
+.js .ci-flow:not(.is-s3) .ci-w1 .ci-w__base,
+.js .ci-flow:not(.is-s5) .ci-w2 .ci-w__base,
+.js .ci-flow:not(.is-s7) .ci-w3 .ci-w__base { opacity: 0; transition-delay: 0s; }
+.js .ci-flow:not(.is-s2) .ci-w1 .ci-w__port--a,
+.js .ci-flow:not(.is-s4) .ci-w2 .ci-w__port--a,
+.js .ci-flow:not(.is-s6) .ci-w3 .ci-w__port--a,
+.js .ci-flow:not(.is-s3) .ci-w1 .ci-w__port--b,
+.js .ci-flow:not(.is-s5) .ci-w2 .ci-w__port--b,
+.js .ci-flow:not(.is-s7) .ci-w3 .ci-w__port--b { opacity: 0; transform: scale(.3); transition-delay: 0s; }
+
+/* ==========================================================================
+   CELLS — three white fragments on the coral, each with one short story
+   ========================================================================== */
+.ci-c1.cell__viz, .ci-c2.cell__viz, .ci-c3.cell__viz { padding: calc(16 * var(--f)); }
+.ci-sum, .ci-do, .ci-next { width: 100%; }
+
+/* 1 · the meeting record: Summary | Transcript, what happened, the call's five parts with the Pricing part marked */
+.ci-sum__card { padding: calc(6 * var(--f)) calc(6 * var(--f)) calc(14 * var(--f)); }
+.ci-seg {                                         /* concentric: card 16 − inset 6 = 10; tabs 10 − 3 = 7 */
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(2 * var(--f));
+  padding: calc(3 * var(--f));
+  border-radius: calc(10 * var(--f));
+  background: var(--ui-fill);
+  font: 500 max(10px, calc(12.5 * var(--f)))/1.2 var(--ui-font); color: var(--ui-ink-60);
+  text-align: center;
+}
+.ci-seg span { padding: calc(6 * var(--f)) 0; border-radius: calc(7 * var(--f)); }
+.ci-seg .is-on { background: #fff; color: var(--ui-ink); box-shadow: 0 1px 2px rgba(9, 9, 11, .08), 0 0 0 1px rgba(9, 9, 11, .04); }
+.ci-sum__body { padding: calc(12 * var(--f)) calc(10 * var(--f)) 0; }
+.ci-sum__hd { display: flex; align-items: center; gap: calc(7 * var(--f)); font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); }
+.ci-sum__hd svg { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); color: var(--ui-ink-60); }
+.ci-sum__text { margin-top: calc(7 * var(--f)); font: 400 max(10px, calc(12.5 * var(--f)))/1.5 var(--ui-text); color: var(--ui-ink-70); }
+.ci-sum .ui-mark { background-size: 100% 100%; }
+.ci-call {                                        /* the call's five parts, as in the app's "How the call went"; no player */
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  column-gap: calc(10 * var(--f)); row-gap: calc(6 * var(--f));
+  margin-top: calc(10 * var(--f)); padding-top: calc(10 * var(--f));
+  border-top: 1px solid var(--ui-line);
+}
+.ci-call__ico {                                   /* the app's call icon, in a tinted square (not a play button) */
+  display: grid; place-items: center;
+  width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 20px; min-height: 20px;
+  border-radius: calc(8 * var(--f));
+  background: rgb(var(--acc-rgb) / .16); color: var(--acc-ink);
+}
+.ci-call__ico svg { width: 58%; height: 58%; }
+.ci-call__track { display: flex; gap: calc(2 * var(--f)); height: calc(6 * var(--f)); min-height: 4px; }
+.ci-call__track i { border-radius: 99px; background: rgba(9, 9, 11, .1); transition: background-color .6s var(--ease) .25s; }
+.ci-call__track i:nth-child(1) { flex: 480; }     /* the call's parts, in seconds: intro, current process and pain, */
+.ci-call__track i:nth-child(2) { flex: 770; }     /* competition, pricing, next steps (42:10 in all) */
+.ci-call__track i:nth-child(3) { flex: 310; }
+.ci-call__track i:nth-child(4) { flex: 440; }
+.ci-call__track i:nth-child(5) { flex: 530; }
+.ci-call__track .is-pricing { background: var(--acc); }
+.ci-call__time { font: 500 max(10px, calc(11.5 * var(--f)))/1 var(--ui-text); font-variant-numeric: tabular-nums; color: var(--ui-ink-60); white-space: nowrap; }
+.ci-call__at {                                    /* the marked part, named as in the app: Pricing 26:00–33:20 */
+  grid-column: 2 / -1;
+  display: flex; align-items: center; gap: calc(6 * var(--f));
+  font: 500 max(10px, calc(12 * var(--f)))/1.2 var(--ui-font); color: var(--acc-ink);
+  transition: opacity .5s var(--ease) .3s;
+}
+.ci-call__at .ui-time { background: rgb(var(--acc-rgb) / .18); color: var(--acc-ink); }
+.js .ci-sum:not(.is-s3) .ui-mark { background-size: 0 100%; }
+.js .ci-sum:not(.is-s3) .ci-call__track .is-pricing { background: rgba(9, 9, 11, .1); transition-delay: 0s; }
+.js .ci-sum:not(.is-s3) .ci-call__at { opacity: 0; transition-delay: 0s; }
+
+/* 2 · a decision and an objection; the objection opens its source quote, as on hover in the app */
+.ci-do__card { padding: calc(6 * var(--f)); }
+.ci-do__row {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(10 * var(--f)); align-items: start;
+  padding: calc(11 * var(--f)) calc(10 * var(--f));
+  border-radius: calc(10 * var(--f));             /* concentric: card 16 − inset 6 */
+  transition: background-color .45s var(--ease);
+}
+.ci-do__row + .ci-do__row::before { content: ""; position: absolute; top: 0; left: calc(10 * var(--f)); right: calc(10 * var(--f)); border-top: 1px solid var(--ui-line); transition: opacity .3s var(--ease); }
+.ci-do__row--risk { background: rgba(61, 121, 255, .06); }   /* the app's selected row, in TerraSales blue */
+.ci-do__row--risk::before { opacity: 0; }
+.ci-do__tt { min-width: 0; }
+.ci-do__title { display: block; font: 500 max(11px, calc(13.5 * var(--f)))/1.45 var(--ui-font); }
+.ci-do__text { display: block; margin-top: calc(2 * var(--f)); font: 400 max(10px, calc(12.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-60); }
+.ci-do__quote { position: relative; margin: calc(10 * var(--f)) 0 0 calc(30 * var(--f)); }
+.ci-do__quote::before {                           /* the tooltip's tip, pointing at the objection */
+  content: ""; position: absolute; left: calc(12 * var(--f)); top: calc(-4 * var(--f));
+  width: calc(9 * var(--f)); height: calc(9 * var(--f));
+  border-radius: calc(2 * var(--f));
+  background: #13161A; transform: rotate(45deg);
+}
+.ci-do__quote .ui-quote__text { font-size: max(11px, calc(13 * var(--f))); }
+.js .ci-do:not(.is-s3) .ci-do__row--risk { background: transparent; }
+.js .ci-do:not(.is-s3) .ci-do__row--risk::before { opacity: 1; }
+
+/* 3 · commitments from the call, with owner and timing; the boxes tick one by one */
+.ci-next__card { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(4 * var(--f)); }
+.ci-next__list { margin-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line); }
+.ci-next .ui-todo { align-items: flex-start; padding: calc(10 * var(--f)) 0; }
+.ci-next .ui-check { margin-top: calc(1 * var(--f)); }
+.ci-next .ui-todo__t { line-height: 1.35; }
+.ci-next .ui-todo__m { margin-top: calc(3 * var(--f)); }
+
+/* ==========================================================================
+   CONTEXT — the cards on the paper itself (the stage is .stage--bare): Conversation, a dashed connector
+   with a port at each card and a light that runs once, Buyer Evidence filling in.
+   The diagram is a touch larger than on a stage: inside .ci-cx, --f is 1.1 × the page's, so every
+   N × --f size in it (cards, type, pills, letters, dots) scales as one. 436 there = 480 frame px.
+   steps: 1 conversation · 2 tags, line, output port · 3 light · 4 evidence card · 5 deal events · 6 MEDDPICC · 7 stakeholders
+   ========================================================================== */
+.stage.ci-ctx { --ci-f0: var(--f); }             /* the page's unit, kept for the scale below (.stage--bare lets the shadows out) */
+.ci-cx {
+  --f: calc(var(--ci-f0) * 1.1);
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.ci-cx > .ci-label {                              /* the diagram's caption, on the left edge of its cards */
+  flex: none; width: calc(436 * var(--f)); margin-bottom: calc(14 * var(--f));
+}
+.ci-node { flex: none; width: calc(436 * var(--f)); padding: calc(16 * var(--f)) calc(18 * var(--f)); }
+.ci-node--ev { padding-bottom: calc(6 * var(--f)); }
+.ci-node__meet { display: flex; align-items: center; gap: calc(10 * var(--f)); margin-top: calc(14 * var(--f)); padding-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line); }
+.ci-node__meet .ui-meet__ico { width: calc(30 * var(--f)); height: calc(30 * var(--f)); }
+.ci-node__meet .ui-meet__ico svg { width: calc(15 * var(--f)); height: calc(15 * var(--f)); }
+.ci-node__mtt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--f)); }
+.ci-node__mtitle { font: 500 max(11px, calc(13.5 * var(--f)))/1.25 var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ci-node__mmeta { font: 400 max(10px, calc(11.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.ci-tags { display: flex; flex-wrap: wrap; gap: calc(6 * var(--f)); margin-top: calc(12 * var(--f)); }
+.js .ci-tags .st:nth-child(2) { transition-delay: .1s; }
+.js .ci-tags .st:nth-child(3) { transition-delay: .2s; }
+
+/* the connector on paper: dashed in the page's shade, it runs port to port; the light is the page's accent */
+.ci-cx__line { flex: none; height: calc(48 * var(--f)); margin: 0 auto; border-left-color: rgb(var(--shade) / .42); }
+.ci-cx__line::after { margin-left: -.75px; background: var(--acc); box-shadow: 0 0 calc(10 * var(--f)) rgb(var(--acc-rgb) / .75); }
+.ci-node--cv::after, .ci-node--ev::before {       /* a port where the connector meets each card, as on the hero's wires */
+  content: ""; position: absolute; z-index: 2; left: 50%;
+  width: calc(9 * var(--f)); height: calc(9 * var(--f)); min-width: 7px; min-height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgb(var(--shade) / .5);
+  transform: translate(-50%, -50%);
+  transition: opacity .35s var(--ease), transform .5s var(--ease-out);
+}
+.ci-node--cv::after { top: 100%; }
+.ci-node--ev::before { top: 0; }
+.js .ci-cx:not(.is-s2) .ci-node--cv::after { opacity: 0; transform: translate(-50%, -50%) scale(.3); transition-delay: 0s; }
+
+.ci-node__rows { margin-top: calc(12 * var(--f)); }
+.ci-node__rows > div { min-height: calc(42 * var(--f)); }
+.ci-node__rows dt { width: calc(100 * var(--f)); }
+.ci-evd { position: relative; display: flex; align-items: center; gap: calc(9 * var(--f)); }
+.ci-evd::before {                                 /* the call, start to end, the events sit on it */
+  content: ""; position: absolute; left: calc(6 * var(--f)); right: calc(6 * var(--f)); top: 50%;
+  border-top: 1px dashed rgba(9, 9, 11, .18);
+}
+.ci-evd .ui-dot {
+  position: relative;
+  width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 15px; min-height: 15px;
+  box-shadow: 0 0 0 2px #fff;
+  transition: opacity .3s var(--ease), transform .45s var(--ease-out);
+}
+.ci-evd .ui-dot:nth-child(2) { transition-delay: .08s; }
+.ci-evd .ui-dot:nth-child(3) { transition-delay: .16s; }
+.ci-evd .ui-dot:nth-child(4) { transition-delay: .24s; }
+.ci-evd .ui-dot:nth-child(5) { transition-delay: .32s; }
+.ci-evd .ui-dot:nth-child(6) { transition-delay: .4s; }
+.ci-evd .ui-dot:nth-child(7) { transition-delay: .48s; }
+.ci-node .ui-lts { gap: calc(5 * var(--f)); }
+.ci-node .ui-lt--gap { color: var(--ui-ink-60); }  /* ui.css gap letters are ink-45: too light */
+.ci-node .ui-lt:nth-child(2) { transition-delay: .05s; }
+.ci-node .ui-lt:nth-child(3) { transition-delay: .1s; }
+.ci-node .ui-lt:nth-child(4) { transition-delay: .15s; }
+.ci-node .ui-lt:nth-child(5) { transition-delay: .2s; }
+.ci-node .ui-lt:nth-child(6) { transition-delay: .25s; }
+.ci-node .ui-lt:nth-child(7) { transition-delay: .3s; }
+.ci-node .ui-lt:nth-child(8) { transition-delay: .35s; }
+.ci-sh { display: flex; gap: calc(6 * var(--f)); }
+.ci-sh .ui-av {
+  width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 22px; min-height: 22px;
+  font-size: max(10px, calc(10.5 * var(--f)));
+  transition: opacity .3s var(--ease), transform .45s var(--ease-out);
+}
+.ci-sh .ui-av--dash { color: var(--ui-ink-60); }
+.ci-sh .ui-av:nth-child(2) { transition-delay: .08s; }
+.ci-sh .ui-av:nth-child(3) { transition-delay: .16s; }
+.ci-sh .ui-av:nth-child(4) { transition-delay: .24s; }
+.js .ci-cx:not(.is-s5) .ci-evd .ui-dot { opacity: 0; transform: scale(.4); transition-delay: 0s; }
+.js .ci-cx:not(.is-s7) .ci-sh .ui-av { opacity: 0; transform: scale(.6); transition-delay: 0s; }
+
+/* ==========================================================================
+   ≤1180px — real px, everything flows: transcript, one line lit three times, the cards
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .ci-hero.ph__stage { height: auto; }
+  .ci-flow { position: relative; inset: auto; display: flex; flex-direction: column; align-items: center; padding: 40px clamp(16px, 4vw, 40px) 44px; }
+  .ci-flow > .ci-label { position: static; margin-bottom: 16px; }
+  .ci-tr { position: relative; left: auto; top: auto; width: 100%; max-width: 600px; height: auto; padding: 18px 20px 8px; }
+  .ci-turn { height: auto; padding: 12px 0 10px; }
+  .ci-turn .ui-tr__text { white-space: normal; line-height: 1.5; }
+  .ci-wires { display: none; }
+  .ci-flow__vline { display: block; flex: none; height: 44px; margin: 8px auto; }
+  .ci-evs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
+  .ci-ev { position: relative; left: auto; top: auto; width: auto; height: auto; }
+  .ci-ev__top { height: auto; padding: 16px 16px 14px; }
+  .ci-ev__item { flex: 1 0 auto; height: auto; padding: 12px 16px 14px; }
+  .ci-ev__name { white-space: normal; }
+
+  .ci-c1.cell__viz, .ci-c2.cell__viz, .ci-c3.cell__viz { height: auto; min-height: 280px; padding: 28px 24px; }
+  .ci-sum, .ci-do, .ci-next { max-width: 420px; }
+
+  /* the context diagram flows under its text, on the same left edge and as wide as the lead */
+  .stage.ci-ctx { min-height: 0; }
+  .ci-cx { position: relative; inset: auto; align-items: stretch; max-width: 540px; }
+  .ci-cx > .ci-label, .ci-node { width: auto; }
+}
+@media (max-width: 960px) {
+  .ci-evs { grid-template-columns: minmax(0, 1fr); max-width: 600px; }
+}
+@media (max-width: 780px) {
+  .ci-flow { padding: 28px 16px 32px; }
+  .ci-tr { padding: 14px 14px 6px; }
+  .ci-tr__hd .ui-pill { display: none; }        /* the meeting title keeps the room */
+  .ci-evs { gap: 12px; }
+
+  .ci-c1.cell__viz, .ci-c2.cell__viz, .ci-c3.cell__viz { padding: 22px 16px; }
+
+  .ci-cx { max-width: none; }
+  .ci-node { padding: 14px; }
+  .ci-node--ev { padding-bottom: 4px; }
+  .ci-node__rows > div { flex-wrap: wrap; row-gap: 8px; padding: 10px 0; }
+  .ci-node__rows dt { width: 100%; }              /* label above its row, so MEDDPICC keeps its eight letters */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-w__base, .ci-w__port, .ci-turn .ui-time, .ci-call__track i, .ci-call__at,
+  .ci-do__row, .ci-do__row::before, .ci-evd .ui-dot, .ci-sh .ui-av, .ci-node .ui-lt,
+  .ci-node--cv::after { transition: none !important; }
+  .ci-w__lit { animation: none !important; opacity: 0 !important; }
+  .ci-flow__vline::after { animation: none !important; }
+}

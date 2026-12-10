@@ -1,0 +1,323 @@
+/* Deal intelligence — this page's product visuals (the slots in index.html). Prefix: .di- */
+/* ==========================================================================
+   Hero: the call as a strip ("How the call went"). A light passes through it; three of its
+   moments drop into the three parts of the deal record, in the page's own order: the deal event
+   (12:48), MEDDPICC (22:05) and the follow-through (31:12). That is also the call's order, so no line crosses.
+   Cells: the stage change with its evidence attached · MEDDPICC letters taking their state ·
+   agreed vs recommended follow-through from one call.
+   Context: the evidence stands on its own; the Opportunity is optional and, when it is there,
+   its fields are filled from that evidence and reviewed (nothing is written without review).
+   Sizes: N * var(--f) on the 1600 × 900 frame; ≤1180px real px, stacked; ≤780px phone.
+   Motion: site.js steps (data-seq). Hidden states live under .js, so without the script —
+   and with reduced motion, where site.js jumps to the last step — every visual is complete.
+   ========================================================================== */
+
+/* ---------- HERO ---------- */
+.di-hero.ph__stage { height: max(calc(610 * var(--f)), 510px); }   /* floor: small desktops, where the 10px text floors make the cards taller */
+.di-hx { position: absolute; inset: 0; padding: calc(48 * var(--f)) calc(48 * var(--f)) 0; }
+html[data-palette="deep"] .di-hx .stage__label { color: var(--on-card); }   /* the label keeps the shared soft tone; on the deep stage colour that tone reads 3.6:1, so there it takes the full white (4.6:1) */
+
+/* the strip: the app's "How the call went", one lane instead of three */
+.di-strip { position: relative; z-index: 1; display: flex; flex-direction: column; height: calc(166 * var(--f)); padding: calc(14 * var(--f)) calc(18 * var(--f)) 0; overflow: hidden; }
+.di-strip .ui-hd { flex: none; }
+.di-legend { flex: none; display: flex; align-items: center; gap: calc(14 * var(--f)); font: 500 max(10px, calc(11.5 * var(--f)))/1 var(--ui-text); }
+.di-legend span { display: inline-flex; align-items: center; gap: calc(6 * var(--f)); white-space: nowrap; }
+.di-legend i { flex: none; width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px; border-radius: 50%; }
+.di-legend--pos { color: var(--ui-green-ink); }
+.di-legend--pos i { background: var(--ui-green); }
+.di-legend--neu { color: var(--ui-ink-60); }
+.di-legend--neu i { background: #9D9D9D; }
+.di-legend--risk { color: var(--ui-red-ink); }
+.di-legend--risk i { background: var(--ui-red); }
+
+.di-plot {
+  position: relative; flex: 1;
+  display: grid; grid-template-columns: minmax(0, 480fr) minmax(0, 770fr) minmax(0, 310fr) minmax(0, 440fr) minmax(0, 530fr);   /* seconds of each section */
+  margin-top: calc(8 * var(--f));
+  border-radius: calc(8 * var(--f)) calc(8 * var(--f)) 0 0;
+  background: rgba(9, 9, 11, .022);
+  box-shadow: inset 0 1px 0 var(--ui-line), inset 1px 0 0 var(--ui-line), inset -1px 0 0 var(--ui-line);
+}
+.di-sec { position: relative; min-width: 0; box-shadow: inset -1px 0 0 var(--ui-line); }
+.di-sec:last-of-type { box-shadow: none; }
+.di-sec__hd { display: flex; flex-direction: column; gap: calc(2 * var(--f)); padding: calc(8 * var(--f)) calc(10 * var(--f)) 0; }
+.di-sec__name { font: 500 max(10.5px, calc(12 * var(--f)))/1.2 var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-sec__range { font: 400 max(10px, calc(11 * var(--f)))/1.2 var(--ui-text); color: var(--ui-ink-60); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.di-sec__evs { position: absolute; inset: 0; }
+
+/* an event: label over its dot, at its moment in the section */
+.di-ev {
+  position: absolute; z-index: 1; left: var(--x); bottom: calc(14 * var(--f));
+  display: flex; flex-direction: column; align-items: center; gap: calc(5 * var(--f));
+  transform: translateX(-50%);
+}
+.di-ev__l { font: 400 max(10px, calc(11 * var(--f)))/1.2 var(--ui-font); color: var(--ui-ink-70); white-space: nowrap; }
+.di-ev .ui-dot { width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 15px; min-height: 15px; }
+.di-ev--link .di-ev__l { font-weight: 500; color: var(--ui-ink); }
+.di-ev--link .ui-dot { box-shadow: 0 0 0 calc(4 * var(--f)) rgb(var(--acc-rgb) / .3); }
+.di-ev--link::after {                           /* the line starts at the moment and leaves the strip */
+  content: ""; position: absolute; left: 50%; top: 100%;
+  height: calc(40 * var(--f)); margin-left: -.75px;
+  border-left: 1.5px dashed rgb(var(--shade) / .55);
+  transform-origin: 50% 0;
+}
+
+/* the light that passes through the call */
+.di-head {
+  position: absolute; z-index: 2; top: 0; bottom: 0; left: 0;
+  width: 2px; margin-left: -1px;
+  background: linear-gradient(rgb(var(--acc-rgb) / 0), var(--acc-ink) 30%, var(--acc-ink) 70%, rgb(var(--acc-rgb) / 0));
+  box-shadow: 0 0 calc(10 * var(--f)) rgb(var(--acc-rgb) / .7);
+  opacity: 0; pointer-events: none;
+}
+
+/* the connectors (frame units: the stage is 1200 wide; the svg keeps 1 unit = 1 frame px from the top-left), white and dashed like the rest of the site */
+.di-wires { left: 0; top: 0; z-index: 2; width: 100%; height: 100%; }
+.di-port { fill: #fff; stroke: var(--acc-ink); stroke-width: 1.5; }
+.di-hx .ui-wire__lit { stroke-dasharray: .16 1.3; stroke-dashoffset: .16; }
+
+/* the three cards: three parts, each with the product piece that fills it */
+.di-cards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(24 * var(--f)); align-items: stretch; margin-top: calc(52 * var(--f)); }
+.di-card { display: flex; flex-direction: column; padding: calc(16 * var(--f)) calc(18 * var(--f)); }
+.di-card__kick { font: 600 max(10px, calc(10.5 * var(--f)))/1.2 var(--ui-text); letter-spacing: .08em; text-transform: uppercase; color: var(--acc-ink); }
+.di-card__title { margin-top: calc(6 * var(--f)); font: 500 max(12px, calc(15 * var(--f)))/1.3 var(--ui-font); letter-spacing: -.005em; }
+.di-card__sub { margin-top: calc(3 * var(--f)); font: 400 max(10.5px, calc(12 * var(--f)))/1.4 var(--ui-text); color: var(--ui-ink-60); }
+@media (min-width: 1181px) { .di-card__sub { min-height: clamp(0px, (0.84px - var(--f)) * 10000, 2.8em); } }   /* below f 0.84 one subtitle wraps: all three keep two lines, so the rules under them line up */
+.di-card__body { flex: 1; display: flex; flex-direction: column; margin-top: calc(12 * var(--f)); padding-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line); }
+
+/* MEDDPICC: the letters, then one dimension with evidence and one without */
+.di-card .ui-lts { gap: calc(6 * var(--f)); }
+.di-sigs { margin-top: calc(8 * var(--f)); }
+.di-card .ui-sig { padding: calc(10 * var(--f)) 0; }
+.di-card .ui-sig:first-child { border-top: 1px solid var(--ui-line); }
+.di-card .ui-sig__title { width: 100%; }
+.di-card .ui-sig__title .ui-time, .di-card .ui-sig__title .ui-pill { margin-left: auto; }
+.di-card .ui-sig__title .ui-lt { font-size: max(10px, calc(10 * var(--f))); }   /* the shared tag floors at 9px; text here stays ≥ 10px */
+.di-card .ui-lt--gap { color: var(--ui-ink-60); }                                  /* the shared gap letter is ink-45 (3.2:1); ink-60 reads 5.3:1 */
+
+/* the deal event: the app's "What happened" positive card */
+.di-evt {
+  flex: 1; display: flex; flex-direction: column; align-items: flex-start;
+  padding: calc(12 * var(--f)) calc(14 * var(--f));
+  border-radius: calc(10 * var(--f));
+  background: rgba(20, 192, 112, .06);
+  box-shadow: inset 0 0 0 1px rgba(20, 192, 112, .16);
+}
+.di-evt__title { margin-top: calc(10 * var(--f)); font: 500 max(11.5px, calc(14 * var(--f)))/1.3 var(--ui-font); }
+.di-evt__text { margin-top: calc(4 * var(--f)); font: 400 max(10.5px, calc(12.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-60); }
+.di-evt__foot { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--f)); align-self: stretch; margin-top: auto; padding-top: calc(10 * var(--f)); }
+
+/* follow-through: an agreed step, then the next best action with its evidence */
+.di-card .ui-todo { padding: 0 0 calc(10 * var(--f)); }
+.di-nba { margin-top: calc(10 * var(--f)); padding: calc(13 * var(--f)) calc(14 * var(--f)) calc(14 * var(--f)); border-radius: calc(12 * var(--f)); }
+.di-nba .ui-nba__top .ui-time { margin-left: auto; opacity: 1; color: var(--ui-ink-60); background: rgba(255, 255, 255, .72); }
+.di-nba .ui-nba__title { margin-top: calc(8 * var(--f)); font-size: max(11.5px, calc(14 * var(--f))); }
+
+/* hero motion: strip in → light → each moment lights, its line drops, its card rises */
+.js .di-hx.is-s2 .di-head { left: 100%; opacity: .9; transition: left 2.8s linear, opacity .3s var(--ease); }
+.js .di-hx.is-s9 .di-head { opacity: 0; transition: left 2.8s linear, opacity .5s var(--ease) .3s; }
+.js .di-hx .di-ev .ui-dot { transform: scale(.4); opacity: 0; transition: transform .5s var(--ease-out), opacity .3s var(--ease); }
+.js .di-hx .di-ev .di-ev__l { opacity: 0; transition: opacity .45s var(--ease) .1s; }
+.js .di-hx .di-ev.is-on .ui-dot { transform: none; opacity: 1; }
+.js .di-hx .di-ev.is-on .di-ev__l { opacity: 1; }
+.js .di-hx .di-ev--link::after { transform: scaleY(0); transition: transform .35s var(--ease) .1s; }
+.js .di-hx .di-ev--link.is-on::after { transform: none; }
+.js .di-hx .di-wire path:not(.ui-wire__lit), .js .di-hx .di-wire .di-port { opacity: 0; transition: opacity .35s var(--ease) .2s; }
+.js .di-hx .di-wire .di-port--end { transition-delay: .75s; }
+.js .di-hx .di-wire.is-on path:not(.ui-wire__lit), .js .di-hx .di-wire.is-on .di-port { opacity: 1; }
+.js .di-hx .di-wire.is-on .ui-wire__lit { animation: di-lit .75s var(--ease) .25s forwards; }
+.js .di-hx .di-card.st { transition-delay: .6s; }
+@keyframes di-lit {
+  0% { stroke-dashoffset: .16; opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+/* ---------- the three cells: same floor for all three, so the row stays even on small desktops ---------- */
+.di-c1.cell__viz, .di-c2.cell__viz, .di-c3.cell__viz { height: max(calc(300 * var(--f)), 250px); }
+
+/* ---------- CELL 1 · Preserve what changed: the stage change, this time with its evidence attached ---------- */
+.di-c1x { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: calc(322 * var(--f)); }
+.di-hist { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(4 * var(--f)); }
+.di-hist__row { display: flex; align-items: center; gap: calc(10 * var(--f)); min-height: calc(36 * var(--f)); border-top: 1px solid var(--ui-line); }
+.di-hist .ui-hd + .di-hist__row { margin-top: calc(10 * var(--f)); }
+.di-hist__row > :last-child { margin-left: auto; }
+.di-hist__row .ui-chg { font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); }
+.di-hist__label { font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.di-link {
+  display: inline-flex; align-items: center; gap: calc(5 * var(--f));
+  height: calc(22 * var(--f)); padding: 0 calc(9 * var(--f)) 0 calc(7 * var(--f));
+  border-radius: 99px;
+  background: rgb(var(--acc-rgb) / .16); color: var(--acc-ink);
+  outline: 1px dashed transparent; outline-offset: -1px;
+  font: 600 max(10px, calc(11.5 * var(--f)))/1 var(--ui-text); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color .45s var(--ease), color .45s var(--ease), outline-color .45s var(--ease);
+}
+.di-link svg { flex: none; width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px; }
+.di-c1x__link { position: relative; display: flex; justify-content: center; width: 100%; }
+.di-c1x__link .ui-vline { height: calc(28 * var(--f)); margin: 0 auto; }
+.di-c1x__knot {                                 /* the link that was broken on the homepage, now whole */
+  position: absolute; left: 50%; top: 50%;
+  display: grid; place-items: center;
+  width: calc(22 * var(--f)); height: calc(22 * var(--f)); min-width: 18px; min-height: 18px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff; color: var(--acc-ink);
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .4), 0 calc(6 * var(--f)) calc(14 * var(--f)) calc(-6 * var(--f)) rgb(var(--shade) / .4);
+}
+.di-c1x__knot svg { width: 58%; height: 58%; }
+.di-c1x__quote { width: 100%; }
+.di-c1x__quote .ui-quote__text { font: 500 max(12px, calc(14 * var(--f)))/1.35 var(--ui-font); letter-spacing: -.005em; color: #fff; }
+.js .di-c1x .di-link:not(.is-on) { background-color: transparent; color: transparent; outline-color: rgba(9, 9, 11, .3); }
+
+/* ---------- CELL 2 · Track evidence, not guesses: each letter takes its state ---------- */
+.di-c2x { width: 100%; max-width: calc(322 * var(--f)); }
+.di-med__lts { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; column-gap: calc(4 * var(--f)); margin-top: calc(20 * var(--f)); }
+.di-lt {
+  display: grid; place-items: center;
+  width: 100%; max-width: max(22px, calc(30 * var(--f))); aspect-ratio: 1;   /* shrinks with its column, so the eight always fit with air between them */
+  border-radius: 50%;
+  background: transparent linear-gradient(rgba(20, 192, 112, .18), rgba(20, 192, 112, .18)) 50% 100% / 100% 100% no-repeat;
+  outline: 1.5px dashed transparent; outline-offset: -1.5px;
+  font: 600 max(10.5px, calc(13 * var(--f)))/1 var(--ui-text);
+  transition: background-size .7s var(--ease-out), background-color .4s var(--ease), color .4s var(--ease), outline-color .4s var(--ease);
+  transition-delay: calc(var(--i, 0) * 170ms);
+}
+.di-lt--ok { color: var(--ui-green-ink); }                       /* evidence found: the letter fills */
+.di-lt--gap { background-size: 100% 0%; color: var(--ui-ink-60); outline-color: rgba(9, 9, 11, .34); }   /* still missing: an empty dashed ring */
+.di-lt--part { background-image: linear-gradient(var(--ui-amber-bg), var(--ui-amber-bg)); background-size: 100% 50%; color: var(--ui-amber-ink); }   /* partly there: it fills halfway */
+.di-lt--risk { background-image: linear-gradient(rgba(233, 57, 60, .14), rgba(233, 57, 60, .14)); color: var(--ui-red-ink); }
+.js .di-c2x .di-lt:not(.is-on) { background-size: 100% 0%; background-color: var(--ui-fill); color: var(--ui-ink-60); outline-color: transparent; }
+.di-key { display: flex; flex-wrap: wrap; gap: calc(10 * var(--f)) calc(22 * var(--f)); margin-top: calc(20 * var(--f)); padding-top: calc(14 * var(--f)); border-top: 1px solid var(--ui-line); }
+.di-key__it { display: inline-flex; align-items: center; gap: calc(8 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.2 var(--ui-font); white-space: nowrap; }
+.di-key__it i { flex: none; width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 12px; min-height: 12px; border-radius: 50%; }
+.di-key__it--ok i { background: rgba(20, 192, 112, .22); box-shadow: inset 0 0 0 1px rgba(10, 122, 68, .28); }
+.di-key__it--gap i { outline: 1.5px dashed rgba(9, 9, 11, .34); outline-offset: -1.5px; }
+.di-key__it--part i { background: linear-gradient(transparent 50%, var(--ui-amber-bg) 50%); box-shadow: inset 0 0 0 1px rgba(143, 82, 0, .26); }
+.di-key__it--risk i { background: rgba(233, 57, 60, .16); box-shadow: inset 0 0 0 1px rgba(200, 39, 42, .28); }
+.di-key__it b {
+  display: inline-flex; align-items: center;
+  height: calc(20 * var(--f)); padding: 0 calc(7 * var(--f));
+  border-radius: calc(6 * var(--f));
+  background: var(--ui-fill);
+  font: 500 max(10px, calc(11.5 * var(--f)))/1 var(--ui-text); font-variant-numeric: tabular-nums;
+  color: var(--ui-ink-60);
+}
+
+/* ---------- CELL 3 · Clarify the follow-through: one call, what was agreed and what is recommended ---------- */
+.di-c3x { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: calc(322 * var(--f)); }
+.di-c3x__src { max-width: 100%; padding: calc(7 * var(--f)) calc(14 * var(--f)) calc(7 * var(--f)) calc(8 * var(--f)); border-radius: calc(14 * var(--f)); }   /* concentric: 14 − 7 = the icon's 7 */
+.di-c3x__src .ui-meet__ico { width: calc(24 * var(--f)); height: calc(24 * var(--f)); min-width: 20px; min-height: 20px; border-radius: calc(7 * var(--f)); }
+.di-c3x__src .ui-meet__ico svg { width: 62%; height: 62%; }
+.di-c3x__src .ui-meet__title { font-size: max(11px, calc(12.5 * var(--f))); }
+.di-fork { position: relative; flex: none; width: 100%; height: calc(24 * var(--f)); }
+.di-fork::before, .di-fork::after { content: ""; position: absolute; }
+.di-fork::before { left: 50%; top: 0; height: 50%; margin-left: -.75px; border-left: 1.5px dashed rgba(255, 255, 255, .9); }
+.di-fork::after {                               /* the two branches land on the centres of the two tiles */
+  top: 50%; bottom: 0;
+  left: calc((100% - 10 * var(--f)) / 4); right: calc((100% - 10 * var(--f)) / 4);
+  border: 1.5px dashed rgba(255, 255, 255, .9); border-bottom: 0;
+  border-radius: calc(8 * var(--f)) calc(8 * var(--f)) 0 0;
+}
+.di-c3x__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--f)); width: 100%; align-items: stretch; }
+.di-tile { display: flex; flex-direction: column; align-items: flex-start; padding: calc(12 * var(--f)) calc(13 * var(--f)) calc(13 * var(--f)); border-radius: calc(14 * var(--f)); }
+.di-tile__top, .di-tile .ui-nba__top { display: flex; align-items: center; min-height: calc(22 * var(--f)); }   /* both tiles start their title on one line */
+.di-tile__title { margin-top: calc(10 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.35 var(--ui-font); }
+.di-tile__why { margin-top: auto; padding-top: calc(8 * var(--f)); font: 400 max(10px, calc(11.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-60); }
+.di-tile__why .ui-time { height: calc(18 * var(--f)); margin-left: calc(5 * var(--f)); padding: 0 calc(6 * var(--f)); vertical-align: .05em; }
+.di-tile--rec .ui-time { background: rgba(255, 255, 255, .75); }
+.js .di-c3x .di-fork { clip-path: inset(0 0 100% 0); transition: clip-path .6s var(--ease); }
+.js .di-c3x .di-fork.is-on { clip-path: inset(0); }
+
+/* ---------- CONTEXT · Evidence first. Opportunity data when available. ---------- */
+.di-ctx.ctx__stage { height: max(calc(520 * var(--f)), 400px); }
+.di-cx { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(30 * var(--f)) calc(44 * var(--f)); }
+.di-cx__ev, .di-opp { width: 100%; max-width: calc(470 * var(--f)); }
+.di-cx__rows { margin-top: calc(10 * var(--f)); }
+.di-cx__row { display: flex; align-items: center; gap: calc(10 * var(--f)); min-height: calc(34 * var(--f)); border-top: 1px solid var(--ui-line); }
+.di-cx__row .ui-pill { min-width: calc(78 * var(--f)); }
+.di-cx__what { flex: 1; min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); }
+.di-cx__link { display: flex; justify-content: center; }
+.di-cx__link .ui-vline { height: calc(26 * var(--f)); margin: calc(4 * var(--f)) auto; }
+
+/* the Opportunity: dashed while it is optional, solid once it is there; values arrive with their source, then the review ticks */
+.di-opp { position: relative; padding: calc(14 * var(--f)) calc(18 * var(--f)) calc(6 * var(--f)); transition: background-color .5s var(--ease), box-shadow .5s var(--ease); }
+.di-opp::after { content: ""; position: absolute; inset: 0; border: 1.5px dashed rgba(255, 255, 255, .95); border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .5s var(--ease); }
+.di-opp__state { flex: none; display: grid; justify-items: end; }
+.di-opp__state > * { grid-area: 1 / 1; transition: opacity .4s var(--ease); }
+.di-opp__opt { opacity: 0; }
+.di-opp__rows { margin-top: calc(10 * var(--f)); }
+.di-opp__row {
+  display: grid; grid-template-columns: calc(84 * var(--f)) minmax(0, 1fr) auto auto; align-items: center;
+  column-gap: calc(12 * var(--f));
+  min-height: calc(40 * var(--f)); padding: calc(7 * var(--f)) 0;
+  border-top: 1px solid var(--ui-line);
+}
+.di-opp__row dt { font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.di-opp__v {
+  min-width: 0;
+  font: 500 max(11px, calc(13.5 * var(--f)))/1.35 var(--ui-font);
+  border-radius: calc(5 * var(--f));
+  outline: 1px dashed transparent; outline-offset: calc(3 * var(--f));
+  transition: color .45s var(--ease), outline-color .45s var(--ease);
+}
+.di-opp__src { display: flex; justify-content: flex-end; transition: opacity .4s var(--ease) .15s; }
+.di-opp__ok { display: flex; }
+.js .di-cx .di-opp.st { transition: opacity .55s var(--ease), transform .8s var(--ease-out), background-color .5s var(--ease), box-shadow .5s var(--ease); }
+.js .di-cx .di-opp:not(.is-solid) { background-color: rgba(255, 255, 255, .34); box-shadow: none; }
+.js .di-cx .di-opp:not(.is-solid)::after { opacity: 1; }
+.js .di-cx .di-opp:not(.is-solid) .di-opp__opt { opacity: 1; }
+.js .di-cx .di-opp:not(.is-solid) .di-opp__on { opacity: 0; }
+html.js[data-palette="deep"] .di-cx .di-opp:not(.is-solid) { --ui-ink-60: var(--ui-ink); }   /* on the deep stage colour the see-through card is darker: its grey text takes the full ink until the card turns solid */
+.js .di-cx .di-opp__row:not(.is-on) .di-opp__v { color: transparent; outline-color: rgba(9, 9, 11, .2); }
+.js .di-cx .di-opp__row:not(.is-on) .di-opp__src { opacity: 0; }
+
+/* ---------- ≤1180px: real px; the stages flow, the cards stack ---------- */
+@media (max-width: 1180px) {
+  .di-hero.ph__stage { height: auto; }
+  .di-hx { position: relative; inset: auto; padding: 28px 24px 60px; }
+  .di-strip { height: auto; padding-bottom: 4px; overflow: visible; }
+  .di-plot { display: block; margin-top: 12px; border-radius: 0; background: none; box-shadow: none; }
+  .di-head, .di-wires, .di-ev--link::after { display: none; }
+  .di-sec { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--ui-line); box-shadow: none; }
+  .di-sec__hd { padding: 0; }
+  .di-sec__evs { position: static; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .di-ev { position: static; flex-direction: row; gap: 7px; transform: none; }
+  .di-ev__l { order: 2; white-space: normal; }
+  .di-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; margin: 22px auto 0; }
+
+  .di-c1.cell__viz, .di-c2.cell__viz, .di-c3.cell__viz { height: auto; min-height: 280px; }
+  .di-c1x, .di-c2x, .di-c3x { max-width: 380px; }
+
+  .di-ctx.ctx__stage { height: auto; }
+  .di-cx { position: relative; inset: auto; min-height: 520px; padding: 36px 24px; }
+  .di-cx__ev, .di-opp { max-width: 500px; }
+}
+
+/* ---------- ≤780px: phone ---------- */
+@media (max-width: 780px) {
+  .di-hx { padding: 20px 14px 56px; }
+  .di-strip .ui-hd { flex-wrap: wrap; row-gap: 8px; }
+  .di-strip .ui-hd__meta, .di-opp .ui-hd__meta { white-space: normal; }   /* the meeting and the record wrap instead of losing their end to an ellipsis */
+  .di-legend { width: 100%; padding-left: 40px; gap: 12px; }
+  .di-sec { grid-template-columns: minmax(0, 112px) minmax(0, 1fr); column-gap: 12px; }
+  .di-sec__name { white-space: normal; }
+  .di-sec__evs { gap: 6px 14px; }
+  .di-cards { margin-top: 16px; }
+
+  .di-cx { min-height: 0; padding: 24px 14px; }
+  .di-opp__row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 4px; }
+  .di-opp__row dt { grid-area: 1 / 1; }
+  .di-opp__src { grid-area: 1 / 2; }
+  .di-opp__ok { grid-area: 1 / 3; }
+  .di-opp__v { grid-area: 2 / 1 / 3 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .di-head { display: none; }
+  .di-hx .ui-wire__lit { animation: none !important; opacity: 0; }
+  .di-hx .di-ev .ui-dot, .di-hx .di-ev__l, .di-ev--link::after, .di-hx .di-wire path, .di-hx .di-port, .js .di-hx .di-card.st,
+  .di-link, .di-lt, .di-fork, .di-opp, .di-opp::after, .di-opp__state > *, .di-opp__v, .di-opp__src { transition: none !important; }
+}
