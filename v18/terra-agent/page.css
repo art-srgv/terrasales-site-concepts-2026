@@ -1,0 +1,497 @@
+/* Terra Agent — this page's product visuals. Prefix: .ta-
+   Built from the app's own pieces (ui.css):
+   hero    — the Terra Agent window: the page's question is typed and sent, calls are searched, the
+             commitments arrive with their source times, 31:12 opens its source quote, and a result
+             lands in the "In this chat" panel;
+   bento   — one card per cell, each with one fact in a lit field and where that fact comes from:
+             a briefing for the next call read from 3 calls · the stage change from the last call,
+             ready in CRM updates, and its moment · a deeper question and its answer;
+   context — three meetings on a timeline flow into Revenue Context (an illustrative model, labelled so);
+   band    — a source quote and the answer that cites it.
+   The hero and context stages carry .stage--bare (site.css): their pieces sit straight on the paper.
+   Every rule for that look is keyed to .stage--bare, so taking the class off brings the coloured
+   stage back with its own look. Pillar colours come only from the tone tokens (--acc, --acc-rgb,
+   --acc-ink, --shade, --on-card), so any palette look restyles every stage.
+   Sizes: N * var(--f) on a 1600 × 900 frame; ≤1180px real px, everything flows; ≤780px phone.
+   Steps: [data-seq] in site.js. Without JS or with reduced motion every stage shows its final state. */
+
+/* text in the fragments stays at 10px or more (ui.css lets cites and small avatars drop to 9–9.5px) */
+:is(.ta-win, .ta-brief, .ta-chg, .ta-deep, .ta-cm, .ta-proof) .ui-cite { font-size: max(10px, calc(10.5 * var(--f))); }
+:is(.ta-win, .ta-brief, .ta-chg, .ta-deep, .ta-cm, .ta-proof) .ui-av--sm { font-size: max(10px, calc(9.5 * var(--f))); }
+
+/* ==========================================================================
+   HERO — the Terra Agent window: the chat, and "In this chat" beside it
+   ========================================================================== */
+.ta-hero.ph__stage {
+  height: calc(580 * var(--f));
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(40 * var(--f)) calc(80 * var(--f));
+}
+/* on the paper (.stage--bare): no frame around the window, so the window grows a little
+   and carries a deeper shadow of its own */
+.ta-hero.stage--bare { height: calc(540 * var(--f)); padding: 0 calc(40 * var(--f)); }
+.ta-hero.stage--bare .ta-win {
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .2),
+    0 calc(2 * var(--f)) calc(4 * var(--f)) rgb(var(--shade) / .06),
+    0 calc(24 * var(--f)) calc(48 * var(--f)) calc(-24 * var(--f)) rgb(var(--shade) / .2),
+    0 calc(64 * var(--f)) calc(120 * var(--f)) calc(-48 * var(--f)) rgb(var(--shade) / .3);
+}
+.ta-win {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(284 * var(--f));
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  border-radius: calc(22 * var(--f));
+}
+.ta-win__bar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  min-width: 0;
+  height: calc(58 * var(--f));
+  padding: 0 calc(20 * var(--f));
+  border-bottom: 1px solid var(--ui-line);
+}
+.ta-win__ctx { flex: 0 1 auto; min-width: 0; margin-left: calc(4 * var(--f)); }
+.ta-win__ctx > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* the chat column */
+.ta-win__chat {
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  padding: calc(24 * var(--f)) calc(32 * var(--f)) calc(14 * var(--f));
+}
+.ta-win__log { flex: 1; display: flex; flex-direction: column; gap: calc(14 * var(--f)); min-height: 0; }
+.ta-win__ask {
+  max-width: 80%;
+  padding: calc(11 * var(--f)) calc(16 * var(--f));
+  border-radius: calc(16 * var(--f));
+  font-size: max(11px, calc(15 * var(--f)));
+}
+.ta-win__steps { align-self: flex-start; }
+.ta-win__steps li { font-size: max(10px, calc(12.5 * var(--f))); }
+.ta-spin {                                      /* "Searching calls" turns before its check */
+  display: none; flex: none;
+  width: calc(12 * var(--f)); height: calc(12 * var(--f)); min-width: 10px; min-height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(9, 9, 11, .14); border-top-color: var(--acc-ink);
+}
+.js .ta-win.is-s3:not(.is-s4) .ta-spin { display: block; animation: ta-spin .8s linear 3; }   /* shown, and so started, at step 3 */
+.js .ta-win:not(.is-s4) .ta-win__steps svg { display: none; }
+@keyframes ta-spin { to { transform: rotate(360deg); } }
+
+/* the answer: the meeting it comes from, three commitments with their source times, the tags */
+.ta-win__ans { display: flex; flex-direction: column; align-items: flex-start; gap: calc(10 * var(--f)); }
+.ta-win__src {
+  display: flex; align-items: center; gap: calc(7 * var(--f));
+  font: 400 max(10px, calc(12.5 * var(--f)))/1.3 var(--ui-text);
+  color: var(--ui-ink-60);
+}
+.ta-win__src svg { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; }
+.ta-win__list { width: calc(420 * var(--f)); max-width: 100%; gap: calc(9 * var(--f)); font-size: max(11px, calc(15 * var(--f))); }
+.ta-win__list li { position: relative; }
+.js .ta-win .ta-win__ans .st { transition-delay: calc(var(--d, 0) * 140ms); }
+.ta-win .ui-cite { transition: box-shadow .3s var(--ease); }
+.ta-win .ui-cite.is-hot { box-shadow: 0 0 0 2px var(--acc-ink); }
+
+/* 31:12 → its source quote: a line draws out to the app's dark quote card, beside the answer */
+.ta-win__line {
+  flex: 1 1 auto; align-self: center;
+  min-width: calc(24 * var(--f)); height: 0;
+  margin-left: calc(2 * var(--f));
+  border-top: 1.5px dashed rgb(var(--acc-rgb));
+}
+.js .ta-win .ta-win__line { transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s var(--ease-out); }
+.js .ta-win.is-s5 .ta-win__line { transform: none; }
+.ta-win__tip { position: absolute; z-index: 1; left: 100%; top: 50%; width: calc(250 * var(--f)); transform: translateY(-50%); }
+.ta-win__quote { display: block; padding: calc(12 * var(--f)) calc(14 * var(--f)) calc(13 * var(--f)); }
+.ta-win__quote .ui-quote__top { gap: calc(7 * var(--f)); }
+.ta-win__quote .ui-av { box-shadow: none; }
+.ta-win__quote .ui-quote__text { display: block; font-size: max(11px, calc(13.5 * var(--f))); }
+
+.ta-win__tags { display: flex; flex-wrap: wrap; gap: calc(8 * var(--f)); padding-top: calc(4 * var(--f)); }
+.ta-tag {
+  display: inline-flex; align-items: center; gap: calc(6 * var(--f));
+  height: calc(28 * var(--f)); min-height: 24px;
+  padding: 0 calc(12 * var(--f)) 0 calc(10 * var(--f));
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgba(9, 9, 11, .1);
+  font: 500 max(10px, calc(12.5 * var(--f)))/1 var(--ui-font);
+  color: var(--ui-ink-70);
+  white-space: nowrap;
+}
+.ta-tag svg { flex: none; width: calc(13 * var(--f)); height: calc(13 * var(--f)); min-width: 11px; min-height: 11px; color: var(--acc-ink); }
+
+/* the input: the question is typed here first, then sent */
+.ta-win__in {
+  margin: calc(16 * var(--f)) 0 0;
+  padding: calc(6 * var(--f)) calc(6 * var(--f)) calc(6 * var(--f)) calc(14 * var(--f));
+  border-radius: calc(14 * var(--f));
+  box-shadow: inset 0 0 0 1px rgba(9, 9, 11, .1), 0 1px 2px rgba(9, 9, 11, .04);
+  font-size: max(11px, calc(14 * var(--f)));
+  color: var(--ui-ink-60);
+}
+.ta-win__clip { flex: none; display: grid; place-items: center; color: var(--ui-ink-45); }
+.ta-win__clip svg { width: calc(17 * var(--f)); height: calc(17 * var(--f)); min-width: 14px; min-height: 14px; }
+.ta-win__in b {
+  width: calc(34 * var(--f)); height: calc(34 * var(--f)); min-width: 28px; min-height: 28px;
+  border-radius: calc(8 * var(--f));
+  transition: transform .2s var(--ease), background-color .3s var(--ease);
+}
+.ta-win__in b.ta-press { transform: scale(.9); background: #2559D9; }
+.ta-win__typed { display: none; color: var(--ui-ink); }
+.js .ta-win.is-s1:not(.is-s2) .ta-win__typed { display: block; }
+.js .ta-win.is-s1:not(.is-s2) .ta-win__ph { display: none; }
+.ta-win__typed .ui-caret { display: inline-block; flex: none; overflow: visible; width: 1px; height: 1.05em; margin-left: 1px; vertical-align: -.15em; background: currentColor; animation: ui-blink 1s steps(1) infinite; }
+.ta-win__note {
+  margin-top: calc(9 * var(--f));
+  text-align: center;
+  font: 400 max(10px, calc(11 * var(--f)))/1.4 var(--ui-text);
+  color: var(--ui-ink-60);
+}
+
+/* "In this chat" — the chat's results */
+.ta-side {
+  display: flex; flex-direction: column; gap: calc(12 * var(--f));
+  min-width: 0;
+  margin: calc(12 * var(--f)) calc(12 * var(--f)) calc(12 * var(--f)) 0;
+  padding: calc(14 * var(--f)) calc(12 * var(--f));
+  border-radius: calc(10 * var(--f));
+  background: #F4F4F5;
+}
+.ta-side__hd {
+  display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--f));
+  padding: 0 calc(4 * var(--f));
+  font: 500 max(11px, calc(14 * var(--f)))/1.2 var(--ui-font);
+}
+.ta-side__hd svg { flex: none; width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; color: var(--ui-ink-45); }
+.ta-side__seg {
+  display: grid; grid-template-columns: 1fr 1fr;
+  padding: calc(3 * var(--f));
+  border-radius: calc(10 * var(--f));
+  background: rgba(9, 9, 11, .055);
+  font: 500 max(10.5px, calc(13 * var(--f)))/1 var(--ui-font);
+  color: var(--ui-ink-60);
+  text-align: center;
+}
+.ta-side__seg span { padding: calc(8 * var(--f)) 0; border-radius: calc(7 * var(--f)); }
+.ta-side__seg .is-on { background: #fff; color: var(--ui-ink); box-shadow: 0 1px 2px rgba(9, 9, 11, .08); }
+.ta-side__list { display: grid; gap: calc(4 * var(--f)); }
+.ta-res {
+  display: flex; align-items: center; gap: calc(10 * var(--f));
+  padding: calc(6 * var(--f));
+  border-radius: calc(14 * var(--f));
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(9, 9, 11, .06), 0 calc(6 * var(--f)) calc(14 * var(--f)) calc(-8 * var(--f)) rgb(var(--shade) / .25);
+}
+.ta-res__ico {
+  flex: none; display: grid; place-items: center;
+  width: calc(32 * var(--f)); height: calc(32 * var(--f)); min-width: 26px; min-height: 26px;
+  border-radius: calc(8 * var(--f));
+  background: rgba(9, 9, 11, .055);
+  color: var(--ui-ink-60);
+}
+.ta-res__ico svg { width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 12px; min-height: 12px; }
+.ta-res__tt { display: grid; gap: calc(2 * var(--f)); min-width: 0; }
+.ta-res__t { font: 500 max(11px, calc(13 * var(--f)))/1.3 var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ta-res__m { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+
+/* ==========================================================================
+   BENTO — before a meeting · after a meeting · when you need depth.
+   One card per cell: the fact it is about sits in a lit field, with where it comes from.
+   ========================================================================== */
+/* the cards' small text keeps a px floor, so near 1181px the box keeps one too (all three alike, so the cells stay aligned) */
+.ta-c1.cell__viz, .ta-c2.cell__viz, .ta-c3.cell__viz { height: max(calc(300 * var(--f)), 248px); padding: calc(20 * var(--f)); }
+.ta-brief, .ta-chg, .ta-deep { width: 100%; max-width: calc(310 * var(--f)); }
+.ta-brief__card, .ta-chg__card, .ta-deep__card { padding: calc(12 * var(--f)); border-radius: calc(22 * var(--f)); }
+.ta-brief__card > .ui-hd, .ta-chg__card > .ui-hd { padding: calc(4 * var(--f)) calc(4 * var(--f)) 0; }
+
+/* the lit field (radius 10 = the card's 22 less its 12 padding); it lights up at its step */
+.ta-field {
+  margin-top: calc(12 * var(--f));
+  padding: calc(11 * var(--f)) calc(13 * var(--f)) calc(12 * var(--f));
+  border-radius: calc(10 * var(--f));
+  background: rgb(var(--acc-rgb) / .1);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--acc-rgb) / .6);
+  transition: background-color .45s var(--ease), box-shadow .45s var(--ease);
+}
+.js [data-seq] .ta-field.st { transition: opacity .55s var(--ease), transform .8s var(--ease-out), background-color .45s var(--ease), box-shadow .45s var(--ease); }
+.js [data-seq] .ta-field:not(.is-on) { background: var(--ui-fill); box-shadow: inset 0 0 0 1px var(--ui-line); }
+.ta-field__l { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.ta-field__v { margin-top: calc(6 * var(--f)); font: 500 max(12px, calc(15 * var(--f)))/1.3 var(--ui-font); letter-spacing: -.005em; color: var(--ui-ink); text-wrap: balance; }
+
+/* 01 · a briefing for the next call: the 3 calls it reads stay still; the one question still open
+   comes in under them and lights up with its Gap pill */
+.ta-brief__calls { position: relative; display: flex; justify-content: space-between; margin: calc(16 * var(--f)) calc(4 * var(--f)) 0; }
+.ta-brief__calls::before {                      /* the thread from call to call, centre to centre */
+  content: ""; position: absolute;
+  left: calc(28 * var(--f)); right: calc(28 * var(--f)); top: max(11px, calc(13 * var(--f)));
+  border-top: 1.5px dashed rgb(var(--acc-rgb) / .75);
+}
+.ta-brief__call {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: calc(6 * var(--f));
+  width: calc(56 * var(--f));
+}
+.ta-brief__ico {
+  display: grid; place-items: center;
+  width: calc(26 * var(--f)); height: calc(26 * var(--f)); min-width: 22px; min-height: 22px;
+  border-radius: calc(8 * var(--f));
+  background: linear-gradient(rgba(233, 57, 60, .08), rgba(233, 57, 60, .08)), #fff;   /* opaque: the thread passes behind */
+}
+.ta-brief__ico svg { width: calc(15 * var(--f)); height: calc(15 * var(--f)); min-width: 13px; min-height: 13px; }
+.ta-brief__d { font: 500 max(10px, calc(11.5 * var(--f)))/1.2 var(--ui-text); font-variant-numeric: tabular-nums; color: var(--ui-ink-60); white-space: nowrap; }
+.ta-brief__open { margin-top: calc(14 * var(--f)); }
+.ta-brief__top { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--f)); }
+.ta-brief__gap { transition: opacity .4s var(--ease), transform .5s var(--ease-out); }
+.js [data-seq] .ta-brief__open:not(.is-on) .ta-brief__gap { opacity: 0; transform: scale(.9); }
+
+/* 02 · what changed after the Pricing & Commercial Review: the stage change, ready in CRM updates,
+   then the moment it comes from */
+.ta-chg__v { font-size: max(13px, calc(17 * var(--f))); }
+.ta-chg__v .ui-chg { flex-wrap: wrap; gap: calc(7 * var(--f)); white-space: normal; }
+.ta-chg__v .ui-chg svg { width: calc(14 * var(--f)); height: calc(14 * var(--f)); min-width: 11px; min-height: 11px; }
+.ta-chg .ui-mark { --mk: var(--acc-rgb); }
+html:not(.js) .ta-chg .ui-mark { background-size: 100% 100%; }   /* no script: the final, marked state */
+.ta-chg__src {
+  margin: calc(12 * var(--f)) calc(4 * var(--f)) calc(2 * var(--f));
+  font: 400 max(10px, calc(12.5 * var(--f)))/1.45 var(--ui-text);
+  color: var(--ui-ink-70);
+}
+.ta-chg__src .ui-cite { transition: box-shadow .3s var(--ease); }
+.ta-chg__src .ui-cite.is-hot { box-shadow: 0 0 0 2px var(--acc-ink); }
+
+/* 03 · a deeper question: one MEDDPICC answer and the evidence behind it, then its sources */
+.ta-deep__ask {
+  width: fit-content; max-width: 100%;
+  margin: calc(4 * var(--f)) calc(4 * var(--f)) 0 auto;
+  padding: calc(8 * var(--f)) calc(12 * var(--f));
+  border-radius: calc(12 * var(--f));
+  font-size: max(11px, calc(13 * var(--f)));
+}
+.ta-deep__ans { position: relative; }
+.ta-deep__think { display: none; position: absolute; left: calc(12 * var(--f)); top: calc(26 * var(--f)); }   /* over the still hidden field: the card keeps its size */
+.js .ta-deep.is-s2:not(.is-s3) .ta-deep__think { display: inline-flex; }
+.ta-deep__top { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--f)) calc(8 * var(--f)); }
+.ta-deep__t { flex: 1 1 auto; min-width: 0; font: 500 max(11px, calc(14 * var(--f)))/1.3 var(--ui-font); }
+.ta-deep .ui-lt { width: calc(22 * var(--f)); height: calc(22 * var(--f)); min-width: 18px; min-height: 18px; }
+.ta-deep__why { margin-top: calc(7 * var(--f)); font: 400 max(10px, calc(12.5 * var(--f)))/1.45 var(--ui-text); color: var(--ui-ink-70); }
+.ta-deep__src { margin: calc(12 * var(--f)) 0 calc(2 * var(--f)) calc(4 * var(--f)); }
+
+/* ==========================================================================
+   CONTEXT — an illustrative model: three meetings on a timeline flow into Revenue Context.
+   Each meeting's node sits on the rail 22 units below its card's top (28 for the last card), so every
+   segment runs from one node to the next; the light rides the segments one after another.
+   ========================================================================== */
+.ta-ctx.ctx__stage { display: flex; align-items: center; justify-content: center; }
+.ta-cm { --rail: calc(14 * var(--f)); --pad: calc(40 * var(--f)); width: 100%; padding: calc(34 * var(--f)) calc(52 * var(--f)); }
+.ta-cm__label {
+  font: 600 max(10px, calc(11 * var(--f)))/1.2 var(--ui-text);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--on-card-soft);
+}
+.ta-cm__list { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(14 * var(--f)); margin-top: calc(22 * var(--f)); padding-left: var(--pad); }
+.ta-cm__item { position: relative; --gap: calc(14 * var(--f)); }
+.ta-cm__item:nth-child(3) { --gap: calc(36 * var(--f)); }      /* 14 row gap + 16 before the last card + 6 lower node */
+.ta-cm__item--end { margin-top: calc(16 * var(--f)); }
+
+.ta-cm__item:not(:last-child)::before {          /* the rail, one segment per meeting */
+  content: ""; position: absolute;
+  left: calc(var(--rail) - var(--pad)); top: calc(22 * var(--f));
+  height: calc(100% + var(--gap));
+  margin-left: -.75px;
+  border-left: 1.5px dashed rgba(255, 255, 255, .9);
+}
+.ta-cm__item:not(:last-child)::after {           /* the light that travels it */
+  content: ""; position: absolute; z-index: 2;
+  left: calc(var(--rail) - var(--pad)); top: calc(22 * var(--f));
+  width: calc(8 * var(--f)); height: calc(8 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 calc(12 * var(--f)) #fff, 0 0 calc(4 * var(--f)) #fff;
+  transform: translate(-50%, -50%);
+  opacity: 0; pointer-events: none;
+}
+.js .ta-cm__list.is-go .ta-cm__item:not(:last-child)::after { animation: ta-seg .5s linear both; animation-delay: calc(var(--k, 0) * .5s); }
+@keyframes ta-seg {
+  0% { top: calc(22 * var(--f)); opacity: 0; }
+  8%, 92% { opacity: 1; }
+  100% { top: calc(22 * var(--f) + 100% + var(--gap)); opacity: 0; }
+}
+
+.ta-cm__node {
+  position: absolute; z-index: 1;
+  left: calc(var(--rail) - var(--pad)); top: calc(22 * var(--f));
+  width: calc(11 * var(--f)); height: calc(11 * var(--f)); min-width: 9px; min-height: 9px;
+  border-radius: 50%;
+  background: var(--acc-ink);
+  box-shadow: 0 0 0 calc(3 * var(--f)) #fff;
+  transform: translate(-50%, -50%);
+  transition: background-color .4s var(--ease), box-shadow .4s var(--ease), transform .5s var(--ease-out);
+}
+.ta-cm__node::after {                             /* the short tick from the rail to the card */
+  content: ""; position: absolute; left: 100%; top: 50%;
+  width: calc(var(--pad) - var(--rail) - 5.5 * var(--f));
+  margin-top: -.75px;
+  border-top: 1.5px solid rgba(255, 255, 255, .9);
+}
+.ta-cm__node--end { top: calc(28 * var(--f)); }
+.js [data-seq] .ta-cm__node:not(.is-on) { background: #fff; box-shadow: 0 0 0 calc(3 * var(--f)) rgb(var(--shade) / .16); transform: translate(-50%, -50%) scale(.8); }
+
+.ta-cm__card { max-width: calc(440 * var(--f)); padding: calc(12 * var(--f)) calc(16 * var(--f)) calc(13 * var(--f)); border-radius: calc(14 * var(--f)); }
+.ta-cm__top { display: flex; align-items: center; justify-content: space-between; gap: calc(10 * var(--f)); }
+.ta-cm__kick {
+  font: 600 max(10px, calc(11 * var(--f)))/1.2 var(--ui-text);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--acc-ink);
+}
+.ta-cm__row {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  column-gap: calc(14 * var(--f)); row-gap: calc(2 * var(--f));
+  margin-top: calc(6 * var(--f));
+}
+.ta-cm__title { font: 500 max(12px, calc(15 * var(--f)))/1.3 var(--ui-font); }
+.ta-cm__meta { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60); }
+.ta-cm__ctx { padding: calc(14 * var(--f)) calc(16 * var(--f)); border-radius: calc(16 * var(--f)); }
+.ta-cm__ctx .ui-hd { align-items: flex-start; }
+.ta-cm__ctx .ui-hd__tt { padding-top: calc(1 * var(--f)); }
+.ta-cm__ctx .ui-hd__title { font-size: max(12px, calc(15 * var(--f))); }
+.ta-cm__in { margin: calc(12 * var(--f)) 0 0; color: var(--ui-ink-60); }
+.js .ta-cm .ui-card.ta-cm__ctx { transition: opacity .55s var(--ease), transform .8s var(--ease-out), box-shadow .5s var(--ease); }
+.ta-cm .ta-cm__ctx.is-lit {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--acc-ink),
+    0 calc(22 * var(--f)) calc(46 * var(--f)) calc(-22 * var(--f)) rgb(var(--shade) / .4);
+}
+
+/* on the paper (.stage--bare): the model spans the column; the label turns to ink, and the rail,
+   its ticks and the light take the page tone, since white would vanish on the paper */
+.ta-ctx.stage--bare .ta-cm { padding: 0 calc(24 * var(--f)); }
+.ta-ctx.stage--bare .ta-cm__label { color: var(--ink-70); }
+.ta-ctx.stage--bare .ta-cm__card { max-width: calc(480 * var(--f)); }
+.ta-ctx.stage--bare .ta-cm__item:not(:last-child)::before { border-left-color: rgb(var(--acc-rgb)); }
+.ta-ctx.stage--bare .ta-cm__item:not(:last-child)::after {
+  box-shadow: 0 0 0 calc(1.5 * var(--f)) rgb(var(--acc-rgb)), 0 0 calc(12 * var(--f)) rgb(var(--acc-rgb) / .9);
+}
+.ta-ctx.stage--bare .ta-cm__node { box-shadow: 0 0 0 calc(3 * var(--f)) #fff, 0 0 0 calc(4.5 * var(--f)) rgb(var(--acc-rgb) / .5); }
+.ta-ctx.stage--bare .ta-cm__node::after { border-top-color: rgb(var(--acc-rgb)); }
+.js .ta-ctx.stage--bare [data-seq] .ta-cm__node:not(.is-on) { background: #fff; box-shadow: inset 0 0 0 1.5px rgb(var(--acc-rgb)), 0 0 0 calc(3 * var(--f)) rgb(var(--acc-rgb) / .14); }
+
+/* ==========================================================================
+   BAND — a source quote and the answer that cites it
+   (the connector takes the tone, so it reads on every band colour)
+   ========================================================================== */
+.ta-band { margin-top: calc(48 * var(--f)); }
+.ta-proof { display: flex; align-items: center; }
+.ta-proof__q {
+  flex: 0 0 calc(340 * var(--f)); min-width: 0;
+  padding: calc(20 * var(--f)) calc(22 * var(--f)) calc(22 * var(--f));
+  border-radius: calc(18 * var(--f));
+  background: #13161A;                        /* the app's dark source-quote tooltip */
+  box-shadow: 0 calc(24 * var(--f)) calc(48 * var(--f)) calc(-24 * var(--f)) rgb(var(--shade) / .5);
+  color: #fff;
+}
+.ta-proof__who { display: flex; align-items: center; gap: calc(8 * var(--f)); font: 500 max(11px, calc(13 * var(--f)))/1.2 var(--ui-font); }
+.ta-proof__who .ui-time { background: rgba(255, 255, 255, .14); color: #fff; }
+.ta-proof__who .ui-av { margin-left: calc(2 * var(--f)); }
+.ta-proof__text { margin-top: calc(14 * var(--f)); font: 500 max(18px, calc(24 * var(--f)))/1.25 var(--ui-font); letter-spacing: -.01em; }
+.ta-proof__src { margin-top: calc(8 * var(--f)); font: 400 max(10.5px, calc(12.5 * var(--f)))/1.4 var(--ui-text); color: rgba(255, 255, 255, .8); }
+
+.ta-proof__link { position: relative; flex: 0 0 calc(72 * var(--f)); height: 0; border-top: 1.5px dashed rgb(var(--acc-rgb)); }
+.ta-proof__link::after {
+  content: ""; position: absolute; left: 0; top: -.75px;
+  width: calc(8 * var(--f)); height: calc(8 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 calc(1.5 * var(--f)) rgb(var(--acc-rgb)), 0 0 calc(12 * var(--f)) rgb(var(--acc-rgb) / .9);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.js [data-seq] .ta-proof__link.is-go::after { animation: ta-run-x .9s var(--ease) both; }
+@keyframes ta-run-x { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes ta-run-y { 0% { top: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+.ta-proof__a {
+  flex: 0 1 calc(540 * var(--f)); min-width: 0;
+  display: flex; align-items: flex-start; gap: calc(12 * var(--f));
+  padding: calc(18 * var(--f)) calc(20 * var(--f)) calc(18 * var(--f)) calc(18 * var(--f));
+  border-radius: calc(18 * var(--f));
+}
+.ta-proof__body { flex: 1; min-width: 0; padding-top: calc(3 * var(--f)); }
+.ta-proof__ans { font: 400 max(11px, calc(14.5 * var(--f)))/1.55 var(--ui-text); color: var(--ui-ink); }
+.ta-proof .ui-sources { margin-top: calc(12 * var(--f)); }
+.ta-proof .ui-cite { transition: box-shadow .3s var(--ease); }
+.ta-proof .ui-cite.is-hot { box-shadow: 0 0 0 2px var(--acc-ink); }
+.ta-av-ts { --av: #3D79FF; --av-ink: #fff; }
+.ta-av-ts svg { width: 48%; height: 48%; }
+
+/* ==========================================================================
+   ≤1180px — real px; the stages grow with their content
+   ========================================================================== */
+@media (max-width: 1180px) {
+  /* hero: the window flows; the source quote opens under its line */
+  .ta-hero.ph__stage { height: auto; display: block; padding: 32px 24px; }
+  .ta-hero.stage--bare { min-height: 0; padding: 0; }
+  .ta-win { height: auto; grid-template-columns: minmax(0, 1fr) 248px; }
+  .ta-win__chat { padding: 22px 24px 14px; }
+  .ta-win__list { width: auto; max-width: 520px; }
+  .ta-win__list .ta-win__q { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; row-gap: 0; }
+  .ta-win__line { display: none; }
+  .ta-win__tip { position: static; grid-column: 2; width: auto; max-width: 360px; margin-top: 10px; transform: none; }
+
+  /* bento: the cells hold their whole card */
+  .ta-c1.cell__viz, .ta-c2.cell__viz, .ta-c3.cell__viz { height: auto; min-height: 280px; padding: 28px 20px; }
+  .ta-brief, .ta-chg, .ta-deep { max-width: 360px; }
+
+  /* context: on the colour, centred in its stage; on the paper, under the text and left-aligned with it */
+  .ta-cm { max-width: 640px; margin: 0 auto; padding: 40px 32px; }
+  .ta-cm__card { max-width: 460px; }
+  .ta-ctx.stage--bare { min-height: 0; justify-content: flex-start; }
+  .ta-ctx.stage--bare .ta-cm { max-width: 560px; margin: 0; padding: 0; }
+  .ta-ctx.stage--bare .ta-cm__card { max-width: 460px; }
+
+  /* band */
+  .ta-band { margin-top: 36px; }
+  .ta-proof__q { flex-basis: 300px; }
+  .ta-proof__link { flex-basis: 48px; }
+}
+
+/* ==========================================================================
+   ≤780px — phone: one column everywhere, the links turn vertical
+   ========================================================================== */
+@media (max-width: 780px) {
+  .ta-hero.ph__stage { padding: 12px; }
+  .ta-hero.stage--bare { padding: 0; }
+  .ta-win { grid-template-columns: minmax(0, 1fr); border-radius: 16px; }
+  .ta-win__bar { height: 52px; padding: 0 14px; }
+  .ta-win__chat { padding: 18px 16px 12px; }
+  .ta-win__log { gap: 12px; }
+  .ta-win__ask { max-width: 92%; padding: 10px 14px; font-size: 14px; }
+  .ta-win__list { font-size: 14px; }
+  .ta-win__in { padding-left: 12px; }
+  .ta-side { margin: 0 10px 10px; border-radius: 6px; }
+
+  .ta-c1.cell__viz, .ta-c2.cell__viz, .ta-c3.cell__viz { padding: 22px 14px; }
+  .ta-brief, .ta-chg, .ta-deep { max-width: none; }
+
+  .ta-cm { --rail: 10px; --pad: 30px; padding: 26px 16px 28px; }
+  .ta-cm__card { max-width: none; }
+  .ta-ctx.stage--bare .ta-cm { padding: 0; }
+  .ta-ctx.stage--bare .ta-cm__card { max-width: none; }
+
+  .ta-proof { flex-direction: column; align-items: stretch; }
+  .ta-proof__q, .ta-proof__a { flex: none; }
+  .ta-proof__link { flex: none; align-self: center; width: 0; height: 36px; border-top: 0; border-left: 1.5px dashed rgb(var(--acc-rgb)); }
+  .ta-proof__link::after { left: -.75px; top: 0; }
+  .js [data-seq] .ta-proof__link.is-go::after { animation-name: ta-run-y; }
+}
+
+/* ==========================================================================
+   Reduced motion — no travel, no typing, no turning; the final state at once
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ta-spin, .ta-win__typed .ui-caret, .ta-cm__item::after, .ta-proof__link::after { animation: none !important; }
+  .ta-cm__item::after, .ta-proof__link::after { opacity: 0 !important; }
+  .ta-win__line, .ta-win__in b, .ta-win .ui-cite, .ta-proof .ui-cite, .ta-cm__node, .ta-chg .ui-mark,
+  .ta-brief__gap, .ta-field, .js [data-seq] .ta-field.st, .ta-chg__src .ui-cite,
+  .js .ta-cm .ui-card.ta-cm__ctx { transition: none !important; }
+}

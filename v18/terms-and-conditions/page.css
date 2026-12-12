@@ -1,0 +1,57 @@
+/* ==========================================================================
+   LEGAL — Privacy Policy and Terms and Conditions (the same file on both
+   pages). The page hero carries the document's name and date; below it the
+   document, with its contents beside it above 1180px. Sizing as everywhere:
+   N * var(--f), real px at 1180px and below (style.css sets --f: 1px).
+   ========================================================================== */
+/* the hero here has no product stage: a shorter wash, so its squared paper
+   fades out above the document instead of behind its first section */
+.ph__wash { height: calc(560 * var(--f)); }
+
+.lg {
+  display: grid;
+  grid-template-columns: calc(232 * var(--f)) minmax(0, calc(720 * var(--f)));
+  justify-content: center;
+  column-gap: calc(96 * var(--f));
+  padding-top: calc(96 * var(--f));
+}
+
+/* contents: the footer's column label and links (.ft__h, .ft__col a), as written there */
+.lg__toc { position: sticky; top: calc(120 * var(--f)); align-self: start; }
+.lg__toc-h { font: 600 max(11px, calc(11.5 * var(--f)))/1.2 var(--inter); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-50); }
+.lg__toc ol { display: grid; gap: calc(11 * var(--f)); margin-top: calc(18 * var(--f)); }
+.lg__toc a { font: 400 calc(15 * var(--f))/1.3 var(--jakarta); color: var(--ink-80); transition: color .2s var(--ease); }
+.lg__toc a:hover { color: var(--blue-press); }
+
+/* the document: numbered sections with a hairline between them */
+.lg__doc { min-width: 0; }
+.lg__sec { scroll-margin-top: calc(120 * var(--f)); }
+.lg__sec + .lg__sec { margin-top: calc(40 * var(--f)); padding-top: calc(40 * var(--f)); border-top: 1px solid var(--line-soft); }
+.lg__doc h2 { font: 500 calc(20 * var(--f))/1.3 var(--jakarta); letter-spacing: -.005em; color: var(--ink); text-wrap: balance; }
+.lg__doc :is(p, li, address) { font: 400 calc(16 * var(--f))/1.6 var(--inter); color: var(--ink-70); text-wrap: pretty; }
+.lg__doc h2 + * { margin-top: calc(14 * var(--f)); }
+.lg__doc :is(p, ul, address) + :is(p, ul, address) { margin-top: calc(12 * var(--f)); }
+.lg__doc ul { display: grid; gap: calc(8 * var(--f)); }
+.lg__doc li { position: relative; padding-left: calc(22 * var(--f)); }
+.lg__doc li::before {                             /* a dot in the section's tone, as on the eyebrow */
+  content: ""; position: absolute; left: calc(6 * var(--f)); top: calc(10.5 * var(--f));
+  width: calc(5 * var(--f)); height: calc(5 * var(--f)); border-radius: 50%; background: var(--acc);
+}
+.lg__doc strong { font-weight: 600; color: var(--ink); }
+.lg__doc address { font-style: normal; }
+.lg__doc a { color: var(--acc-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; transition: color .2s var(--ease); }
+.lg__doc a:hover { color: var(--ink); }
+
+@media (max-width: 1180px) {
+  .lg { grid-template-columns: minmax(0, 720px); padding-top: 64px; }
+  .lg__toc { display: none; }
+  .lg__sec { scroll-margin-top: 88px; }
+}
+@media (max-width: 780px) {
+  .lg { padding-top: 48px; }
+  .lg__sec + .lg__sec { margin-top: 32px; padding-top: 32px; }
+}
+@media print {
+  .lg { display: block; padding-top: 32px; }
+  .lg__toc { display: none; }
+}

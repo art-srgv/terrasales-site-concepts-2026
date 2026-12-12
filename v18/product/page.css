@@ -1,0 +1,580 @@
+/* Product overview — this page's product visuals (the slots in index.html). Prefix: .po- */
+/* ==========================================================================
+   The workflow in four stations (hero), the four stages one story each (the
+   stacked cards), Buyer Truth in the product straight on the paper (proof),
+   useful before Salesforce (ctx) and the proof strip in the band.
+   Pieces come from ui.css, stages from site.css, steps from site.js:
+   [data-seq] adds .is-s1 … to the visual, [data-at][data-add] keeps a class
+   from that step on.
+   The final state is the default, so every visual is complete without JS;
+   ".js" plus a missing step class is the "before" state that plays.
+   Colour comes from the palette (site.css): stage fills var(--card), text on
+   a stage var(--on-card), text and lines on the band var(--on-band…), the
+   wiring on a stage --po-path / --po-lit (below).
+   Desktop in frame units (N * var(--f)); ≤1180px real px, stacked; ≤780px phone.
+   ========================================================================== */
+
+/* ---------- shared on this page ---------- */
+.po-kick {
+  font: 600 max(10px, calc(10.5 * var(--f)))/1.2 var(--ui-text);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ui-ink-60);
+}
+:is(.po-hero, .po-stage1, .po-stage2, .po-stage3, .po-stage4, .po-proof, .po-ctx, .po-band) .ui-av--sm { font-size: max(10px, calc(9.5 * var(--f))); }
+:is(.po-hero, .po-stage1, .po-stage2, .po-stage3, .po-stage4, .po-proof, .po-ctx, .po-band) .ui-cite { font-size: max(10px, calc(10.5 * var(--f))); }
+:is(.po-hero, .po-stage1, .po-stage2, .po-stage3, .po-stage4, .po-proof, .po-ctx, .po-band) .ui-conf small { font-size: max(10px, calc(9.5 * var(--f))); }
+
+/* the wiring on a stage (lines, stems, nodes, the light): white on the Classic and Deep
+   stages; the Light and Gradient stages are too pale for white, so there the paths take
+   the stage's own shade and the lit parts its ink */
+.po-hero, .po-stage2, .po-ctx {
+  --po-path: rgba(255, 255, 255, .85);          /* dashed paths, stems and rails */
+  --po-lit: #fff;                               /* the lit line, the light, the nodes */
+  --po-halo: rgba(255, 255, 255, .3);           /* the ring round a reached node */
+  --po-glow: rgba(255, 255, 255, .85);          /* the glow round the light */
+}
+:is(html[data-palette="light"], html[data-palette="gradient"]) :is(.po-hero, .po-stage2, .po-ctx),
+html:not([data-palette="deep"]) :is(.po-ctx, .po-stage2) {               /* the ctx stage sits on the softer step, pale in every look but Deep */
+  --po-path: rgb(var(--shade) / .45);
+  --po-lit: var(--acc-ink);
+  --po-halo: rgb(var(--acc-rgb) / .2);
+  --po-glow: rgb(var(--acc-rgb) / .5);
+}
+
+/* MEDDPICC rows: the letters fill in one after another */
+.po-lts .ui-lt--gap { color: var(--ui-ink-60); }
+.po-lts .ui-lt:nth-child(2) { --k: 1; }
+.po-lts .ui-lt:nth-child(3) { --k: 2; }
+.po-lts .ui-lt:nth-child(4) { --k: 3; }
+.po-lts .ui-lt:nth-child(5) { --k: 4; }
+.po-lts .ui-lt:nth-child(6) { --k: 5; }
+.po-lts .ui-lt:nth-child(7) { --k: 6; }
+.po-lts .ui-lt:nth-child(8) { --k: 7; }
+
+/* ==========================================================================
+   HERO — one connected workflow. Four stations on one straight line; a light
+   travels left to right and each station's fragment rises as it arrives.
+   ========================================================================== */
+.po-hero { --mk: var(--acc-rgb); }
+.po-hero__viz {
+  position: relative; height: 100%;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(56 * var(--f)) calc(24 * var(--f)) calc(48 * var(--f));
+}
+.po-hero__label {                               /* full ink of the stage: 4.5:1 on every palette, the soft ink is not */
+  top: calc(26 * var(--f)); bottom: auto;
+  color: var(--on-card);
+}
+.po-hero__track {
+  position: relative;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: calc(28 * var(--f));
+  align-items: start;
+}
+
+/* the line from the first station to the last, its lit part and the light at its head */
+.po-hero__line {
+  position: absolute; z-index: 0;
+  top: calc(40.5 * var(--f) - .75px);
+  left: calc(12.5% - 10.5 * var(--f)); right: calc(12.5% - 10.5 * var(--f));
+  height: 0;
+  border-top: 1.5px dashed var(--po-path);
+}
+.po-hero__lit {
+  position: absolute; left: 0; right: 0; top: -1.75px; height: 2px;
+  border-radius: 2px; background: var(--po-lit);
+  transform-origin: 0 50%;
+  transition: transform .7s cubic-bezier(.65, 0, .35, 1);
+}
+.po-hero__head {
+  position: absolute; top: -.75px; left: 100%;
+  width: calc(9 * var(--f)); height: calc(9 * var(--f)); min-width: 7px; min-height: 7px;
+  border-radius: 50%; background: var(--po-lit);
+  box-shadow: 0 0 calc(14 * var(--f)) calc(3 * var(--f)) var(--po-glow);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: left .7s cubic-bezier(.65, 0, .35, 1), opacity .4s var(--ease);
+}
+.js .po-hero__lit { transform: scaleX(0); }
+.js .po-hero__head { left: 0; }
+.js .po-hero__viz.is-s1 .po-hero__head { opacity: 1; }
+.js .po-hero__viz.is-s3 .po-hero__lit { transform: scaleX(.3333); }
+.js .po-hero__viz.is-s3 .po-hero__head { left: 33.333%; }
+.js .po-hero__viz.is-s4 .po-hero__lit { transform: scaleX(.6667); }
+.js .po-hero__viz.is-s4 .po-hero__head { left: 66.667%; }
+.js .po-hero__viz.is-s5 .po-hero__lit { transform: scaleX(1); }
+.js .po-hero__viz.is-s5 .po-hero__head { left: 100%; }
+.js .po-hero__viz.is-s6 .po-hero__head { opacity: 0; }
+
+/* a station: its name, its node on the line, a short stem, its fragment */
+.po-st {
+  --arrive: .7s;                                /* the light travels .7s before it reaches stations 2–4 */
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 0;
+}
+.po-st--1 { --arrive: .1s; }
+.po-st__name {
+  height: calc(20 * var(--f));
+  font: 500 calc(16 * var(--f))/calc(20 * var(--f)) var(--ui-font);
+  letter-spacing: -.01em; color: var(--on-card);
+  white-space: nowrap;
+}
+/* in the light looks the stage names sit on a soft white pill (20 units tall, the track does not move); Deep keeps white text */
+html:not([data-palette="deep"]) .po-st__name { width: fit-content; padding: 0 calc(9 * var(--f)); border-radius: 99px; background: rgba(255, 255, 255, .8); }
+.po-st__node {
+  flex: none;
+  width: calc(13 * var(--f)); height: calc(13 * var(--f));
+  margin-top: calc(14 * var(--f));
+  border-radius: 50%;
+  background: var(--po-lit);
+  box-shadow: 0 0 0 calc(5 * var(--f)) var(--po-halo), inset 0 0 0 1.5px var(--po-lit);
+  transition: background-color .35s var(--ease) var(--arrive), box-shadow .5s var(--ease) var(--arrive);
+}
+.po-st__stem {
+  flex: none; width: 1.5px; height: calc(26 * var(--f));
+  margin: calc(7 * var(--f)) 0 calc(8 * var(--f));
+  background: var(--po-path);
+  transform-origin: 50% 0;
+  transition: transform .45s var(--ease-out) var(--arrive);
+}
+.po-st__card {
+  padding: calc(14 * var(--f)) calc(14 * var(--f)) calc(15 * var(--f));
+  transition: opacity .6s var(--ease) calc(var(--arrive) + .15s), transform .9s var(--ease-out) calc(var(--arrive) + .15s);
+}
+.js .po-st:not(.is-at) .po-st__node { background: var(--card); box-shadow: 0 0 0 0 var(--po-halo), inset 0 0 0 1.5px var(--po-lit); }
+.js .po-st:not(.is-at) .po-st__stem { transform: scaleY(0); }
+.js .po-st:not(.is-at) .po-st__card { opacity: 0; transform: translateY(calc(14 * var(--f))); }
+
+/* Capture: the call, two lines of its transcript; "I own the budget." is marked */
+.po-cap__meet { display: flex; align-items: center; gap: calc(10 * var(--f)); padding-bottom: calc(12 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.po-cap__meet .ui-meet__tt { min-width: 0; }
+.po-cap .ui-meet__title { white-space: normal; }   /* on the narrowest desktops the call name takes two lines, never an ellipsis */
+.po-cap .ui-meet__ico svg { width: calc(16 * var(--f)); height: calc(16 * var(--f)); }
+.po-cap__tr { margin-top: calc(12 * var(--f)); gap: calc(10 * var(--f)); }
+.po-cap__tr .ui-tr__text { margin-top: calc(3 * var(--f)); font-size: max(11px, calc(12.5 * var(--f))); }
+:is(.po-cap__tr, .po-tx__tr) .ui-tr__line > .ui-av { grid-row: 1 / span 2; }
+.po-cap__mark { transition-delay: .15s; }
+html:not(.js) .po-cap__mark { background-size: 100% 100%; }
+
+/* Understand: a deal event and the MEDDPICC letters */
+.po-und__ev { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--f)); margin-top: calc(8 * var(--f)); }
+.po-und__kick { margin-top: calc(13 * var(--f)); padding-top: calc(12 * var(--f)); border-top: 1px solid var(--ui-line); }
+.po-und .po-lts { margin-top: calc(9 * var(--f)); gap: calc(5 * var(--f)); }
+.po-und .ui-lt { min-width: 17px; min-height: 17px; }   /* short desktop windows: the eight letters stay inside the card */
+.po-lt-key { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px rgba(20, 192, 112, .7); }
+.po-st--2 .ui-lt { transition-delay: calc(var(--arrive) + .45s + var(--k, 0) * 70ms); }
+.js .po-st--2:not(.is-at) .ui-lt { background: var(--ui-fill); color: var(--ui-ink-60); box-shadow: none; }
+
+/* Preserve: one Terra Agent answer with its source */
+.po-pre__hd { display: flex; align-items: center; gap: calc(9 * var(--f)); }
+.po-pre__hd .ui-chat__logo { width: calc(24 * var(--f)); height: calc(24 * var(--f)); border-radius: calc(7 * var(--f)); }
+.po-pre__ans { margin-top: calc(11 * var(--f)); font: 400 max(11px, calc(13.5 * var(--f)))/1.5 var(--ui-text); }
+.po-pre .ui-sources { display: flex; width: fit-content; margin-top: calc(11 * var(--f)); }
+
+/* Act: the update is checked, then it syncs */
+.po-act .ui-upd__top { gap: calc(9 * var(--f)); }
+.po-act__rows { margin-top: calc(10 * var(--f)); }
+.po-act__rows > div { min-height: calc(36 * var(--f)); }
+.po-act__rows dt { width: calc(46 * var(--f)); }
+.po-act__foot { display: flex; justify-content: flex-end; padding-top: calc(10 * var(--f)); border-top: 1px solid var(--ui-line); }
+.po-act__check, .po-act__check::after { transition-delay: calc(var(--arrive) + .55s); }
+.js .po-st--4:not(.is-at) .po-act__check { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(9, 9, 11, .24); }
+.js .po-st--4:not(.is-at) .po-act__check::after { opacity: 0; transform: rotate(45deg) scale(.6); }
+.po-act__sync { transition: background-color .4s var(--ease), color .4s var(--ease), opacity .4s var(--ease) calc(var(--arrive) + .75s); }
+.js .po-st--4:not(.is-at) .po-act__sync { opacity: 0; }
+.js .po-hero__viz:not(.is-s6) .po-act__sync { background: var(--ui-fill); color: var(--ui-ink-60); }
+.js .po-hero__viz:not(.is-s6) .po-act__sync .ui-sync__todo { display: inline; }
+.js .po-hero__viz:not(.is-s6) .po-act__sync .ui-sync__done { display: none; }
+
+/* ==========================================================================
+   THE FOUR STAGES — one short story per card, on the card's own tone
+   ========================================================================== */
+.po-s1, .po-s2, .po-s3, .po-s4 { width: 100%; max-width: calc(360 * var(--f)); }
+
+/* 01 Capture — the transcript; an objection, a decision and a next step are marked in turn */
+.po-tx { padding: calc(16 * var(--f)) calc(16 * var(--f)) calc(18 * var(--f)); }
+.po-tx > .ui-hd { padding-bottom: calc(14 * var(--f)); border-bottom: 1px solid var(--ui-line); }
+.po-tx__tr { margin-top: calc(16 * var(--f)); gap: calc(16 * var(--f)); }
+.po-tx .ui-tr__who { min-width: 0; }
+.po-tag {
+  margin-left: auto;
+  height: calc(20 * var(--f)); min-height: 18px;
+  padding: 0 calc(8 * var(--f)) 0 calc(7 * var(--f));
+  font-size: max(10px, calc(10.5 * var(--f)));
+  transition: opacity .45s var(--ease) .45s, transform .6s var(--ease-out) .45s;
+}
+.po-tx .ui-mark { background-size: 100% 100%; }
+.js .po-turn:not(.is-on) .ui-mark { background-size: 0 100%; }
+.js .po-turn:not(.is-on) .po-tag { opacity: 0; transform: translateX(calc(-6 * var(--f))); }
+
+/* 02 Understand — a deal event, MEDDPICC, two stakeholders, then the next best action */
+.po-s2 { display: flex; flex-direction: column; }
+.po-s2__card { padding: calc(15 * var(--f)) calc(16 * var(--f)) calc(16 * var(--f)); }
+.po-s2__sec + .po-s2__sec { margin-top: calc(13 * var(--f)); padding-top: calc(13 * var(--f)); border-top: 1px solid var(--ui-line); }
+.po-s2__ev { display: flex; align-items: center; gap: calc(8 * var(--f)); margin-top: calc(9 * var(--f)); }
+.po-s2__evt { flex: 1; min-width: 0; font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); white-space: normal; }
+.po-s2 .po-lts { margin-top: calc(9 * var(--f)); }
+.po-s2 .po-lts .ui-lt { transition-delay: calc(var(--k, 0) * 80ms); }
+.js .po-s2 .po-lts:not(.is-on) .ui-lt { background: var(--ui-fill); color: var(--ui-ink-60); box-shadow: none; }
+.po-s2__people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--f)); margin-top: calc(10 * var(--f)); }
+.po-s2__person { display: flex; align-items: center; gap: calc(9 * var(--f)); min-width: 0; }
+.po-s2__pt { display: flex; flex-direction: column; align-items: flex-start; gap: calc(4 * var(--f)); min-width: 0; }
+.po-s2__name { font: 500 max(11px, calc(13 * var(--f)))/1.25 var(--ui-font); white-space: nowrap; }
+.po-s2__pt .ui-pill { height: calc(20 * var(--f)); padding: 0 calc(8 * var(--f)); }
+.po-s2__vl { height: calc(22 * var(--f)); margin: calc(4 * var(--f)) auto; border-left-color: var(--po-path); }
+.po-s2__vl::after { background: var(--po-lit); box-shadow: 0 0 calc(10 * var(--f)) var(--po-glow); }
+.po-s2__nba { padding: calc(12 * var(--f)) calc(16 * var(--f)) calc(14 * var(--f)); }
+.po-s2__nba .ui-nba__title { margin-top: calc(7 * var(--f)); font-size: max(12px, calc(14.5 * var(--f))); }
+.po-s2__nba .ui-nba__top span + span { opacity: 1; }   /* "· Due Fri" at full blue: 5.2:1 on the gradient (3.6:1 at .8) */
+
+/* 03 Preserve + reason — a Terra Agent brief before the next call */
+.po-s3__chat { border-radius: calc(24 * var(--f)); }   /* concentric with the input: 24 − 12 margin = its 12 radius */
+.po-s3__chat .ui-chat__hd { padding: calc(12 * var(--f)) calc(14 * var(--f)); }
+.po-s3__chat .ui-chat__logo { width: calc(26 * var(--f)); height: calc(26 * var(--f)); }
+.po-s3__chat .ui-chat__body { gap: calc(11 * var(--f)); padding: calc(14 * var(--f)) calc(16 * var(--f)); }
+.po-s3__chat .ui-msg-user { padding: calc(8 * var(--f)) calc(12 * var(--f)); font-size: max(11px, calc(13 * var(--f))); }
+.po-s3__chat .ui-answer { gap: calc(8 * var(--f)); font-size: max(11px, calc(13 * var(--f))); line-height: 1.45; }
+.po-s3__chat .ui-input { margin: 0 calc(12 * var(--f)) calc(12 * var(--f)); color: var(--ui-ink-60); }
+
+/* 04 Act — the CRM updates panel: three updates checked one by one, then the sync */
+.po-crm { padding: calc(14 * var(--f)) calc(12 * var(--f)) calc(12 * var(--f)); border-radius: calc(24 * var(--f)); }
+.po-crm__hd { display: flex; align-items: center; gap: calc(8 * var(--f)); padding: 0 calc(4 * var(--f)); }
+.po-crm__ico { display: grid; place-items: center; color: var(--ui-ink-70); }
+.po-crm__ico svg { width: calc(16 * var(--f)); height: calc(16 * var(--f)); }
+.po-crm__title { font: 500 max(11px, calc(14 * var(--f)))/1.3 var(--ui-font); }
+.po-crm__conn { margin-left: auto; display: inline-flex; align-items: center; gap: calc(5 * var(--f)); font: 500 max(10px, calc(12 * var(--f)))/1 var(--ui-font); color: var(--ui-green-ink); white-space: nowrap; }
+.po-crm__conn img { width: calc(18 * var(--f)); height: auto; }
+.po-crm__grp {
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  margin: calc(14 * var(--f)) 0 calc(10 * var(--f)); padding: 0 calc(4 * var(--f));
+  font: 600 max(10px, calc(10.5 * var(--f)))/1.2 var(--ui-text); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ui-ink-60);
+}
+.po-crm__grp b { font-weight: 500; letter-spacing: 0; }
+.po-crm__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(8 * var(--f)); }
+.po-crm__item {
+  display: flex; align-items: center; gap: calc(9 * var(--f));
+  padding: calc(11 * var(--f)) calc(12 * var(--f));
+  border-radius: calc(12 * var(--f));
+  background: #fff; box-shadow: 0 0 0 1px var(--ui-line);
+}
+.po-crm__item .ui-upd__title { font-size: max(11px, calc(13.5 * var(--f))); }
+.po-crm__item .ui-upd__sub { white-space: normal; }   /* a long subline wraps; the rows never outgrow the panel */
+.po-crm__btn { margin-top: calc(12 * var(--f)); border-radius: calc(12 * var(--f)); background: rgba(20, 192, 112, .12); color: var(--ui-green-ink); }
+.po-crm__todo, .po-crm__done { display: inline-flex; align-items: center; gap: calc(8 * var(--f)); }
+.po-crm__todo { display: none; }
+.js .po-s4 .po-crm__item:not(.is-ok) .ui-check,
+.js .po-s4 .po-crm__grp:not(.is-ok) .ui-check { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(9, 9, 11, .24); }
+.js .po-s4 .po-crm__item:not(.is-ok) .ui-check::after,
+.js .po-s4 .po-crm__grp:not(.is-ok) .ui-check::after { opacity: 0; transform: rotate(45deg) scale(.6); }
+.js .po-s4:not(.is-s6) .po-crm__btn { background: var(--ui-btn); color: #fff; }
+.js .po-s4:not(.is-s6) .po-crm__btn.is-press { background: #2559D9; }
+.js .po-s4:not(.is-s6) .po-crm__todo { display: inline-flex; }
+.js .po-s4:not(.is-s6) .po-crm__done { display: none; }
+
+/* ==========================================================================
+   BUYER TRUTH IN THE PRODUCT — the Deal risks & signals card straight on the
+   paper, larger than the other fragments; the hover lands on the economic
+   buyer row and its source quote opens.
+   The cut-out has its own unit, --pf, the frame unit scaled by 1.14: the card
+   and its quote together are 558 --pf (636 frame units) wide, the 640-wide
+   column edge to edge.
+   ========================================================================== */
+.po-proof { --pf: calc(var(--f) * 1.14); }
+.po-proof__viz {
+  position: relative; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+.po-sig {                                       /* the card, with room on its right for the quote */
+  flex: none; width: calc(500 * var(--pf)); margin-right: calc(58 * var(--pf));
+  padding: calc(16 * var(--pf)) calc(18 * var(--pf));
+  border-radius: calc(16 * var(--pf));
+  box-shadow:
+    0 0 0 1px rgb(var(--acc-rgb) / .14),
+    0 1px 2px rgb(var(--shade) / .06),
+    0 calc(22 * var(--pf)) calc(46 * var(--pf)) calc(-22 * var(--pf)) rgb(var(--shade) / .34);
+}
+.po-sig > .ui-hd { gap: calc(10 * var(--pf)); }
+.po-sig .ui-hd__title { font-size: max(11px, calc(14 * var(--pf))); }
+.po-sig__ico { display: grid; place-items: center; width: calc(20 * var(--pf)); height: calc(20 * var(--pf)); color: var(--ui-ink-70); }
+.po-sig__ico svg { width: calc(17 * var(--pf)); height: calc(17 * var(--pf)); }
+.po-sig__filters { display: flex; flex-wrap: wrap; gap: calc(6 * var(--pf)); margin-top: calc(14 * var(--pf)); }
+.po-f {
+  display: inline-flex; align-items: center; gap: calc(5 * var(--pf));
+  height: calc(26 * var(--pf)); min-height: 22px;
+  padding: 0 calc(10 * var(--pf));
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgba(9, 9, 11, .1);
+  font: 500 max(10px, calc(12 * var(--pf)))/1 var(--ui-font); color: var(--ui-ink-70);
+  white-space: nowrap;
+}
+.po-f b { font-weight: 500; color: var(--ui-ink-60); }
+.po-f.is-on { background: var(--ui-fill); box-shadow: none; color: var(--ui-ink); }
+.po-sig__rows { margin-top: calc(10 * var(--pf)); }
+.po-sig .ui-sig { column-gap: calc(10 * var(--pf)); row-gap: calc(4 * var(--pf)); padding: calc(11 * var(--pf)) 0; }
+.po-sig__row { grid-template-columns: auto minmax(0, 1fr) calc(18 * var(--pf)); }
+.po-sig .ui-dot { width: calc(20 * var(--pf)); height: calc(20 * var(--pf)); }
+.po-sig .ui-sig__title { gap: calc(8 * var(--pf)); font-size: max(11px, calc(13.5 * var(--pf))); }
+.po-sig .ui-sig__title .ui-lt { width: calc(19 * var(--pf)); height: calc(19 * var(--pf)); font-size: max(10px, calc(10 * var(--pf))); }
+.po-sig .ui-sig__text { font-size: max(10.5px, calc(12.5 * var(--pf))); }
+.js .po-sig .st { transition-delay: var(--d, 0s); }
+
+/* the hovered row, its comment icon and the dark source quote */
+.po-sig__row--key { position: relative; z-index: 0; }
+.po-sig__row--key::before {
+  content: ""; position: absolute; z-index: -1;
+  top: 0; bottom: 0; left: calc(-10 * var(--pf)); right: calc(-10 * var(--pf));
+  border-radius: calc(12 * var(--pf));
+  background: rgba(61, 121, 255, .07);
+  transition: opacity .45s var(--ease), transform .7s var(--ease-out);
+}
+.po-sig__cmt { grid-column: 3; grid-row: 1; display: grid; place-items: center; color: #2559D9; transition: opacity .35s var(--ease) .25s; }
+.po-sig__cmt svg { width: calc(16 * var(--pf)); height: calc(16 * var(--pf)); }
+.po-sig__quote {                                /* its right edge 76 past the row, 58 past the card */
+  position: absolute; z-index: 3;
+  bottom: calc(100% - 2 * var(--pf)); right: calc(-76 * var(--pf));
+  width: calc(184 * var(--pf));
+  padding: calc(12 * var(--pf)) calc(14 * var(--pf)) calc(13 * var(--pf));
+  border-radius: calc(11 * var(--pf));
+  box-shadow: 0 calc(18 * var(--pf)) calc(36 * var(--pf)) calc(-14 * var(--pf)) rgba(9, 9, 11, .55);
+  transition: opacity .4s var(--ease), transform .55s var(--ease-out);
+}
+.po-sig__quote::after {                         /* the tip, over the comment icon: 184 − 76 − 9 */
+  content: ""; position: absolute; top: 100%; left: calc(99 * var(--pf));
+  margin-left: calc(-6 * var(--pf));
+  border: calc(6 * var(--pf)) solid transparent; border-top-color: #13161A;
+}
+.po-sig__quote .ui-quote__top { gap: calc(8 * var(--pf)); font-size: max(10px, calc(12 * var(--pf))); }
+.po-sig__quote .ui-time { height: calc(20 * var(--pf)); padding: 0 calc(7 * var(--pf)); border-radius: calc(6 * var(--pf)); font-size: max(10px, calc(11.5 * var(--pf))); }
+.po-sig__quote .ui-quote__text { display: block; margin-top: calc(8 * var(--pf)); font-size: max(11px, calc(13.5 * var(--pf))); }
+.js .po-sig__row--key:not(.is-hover)::before { opacity: 0; transform: translateY(calc(-18 * var(--pf))); }
+.js .po-sig__row--key:not(.is-hover) .po-sig__cmt { opacity: 0; }
+.js .po-sig__quote:not(.is-open) { opacity: 0; transform: translateY(calc(6 * var(--pf))); }
+
+/* ==========================================================================
+   USEFUL BEFORE SALESFORCE — three cards work on their own; Governed CRM
+   plugs in last and turns solid
+   ========================================================================== */
+.po-ctx__viz {
+  position: relative; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(36 * var(--f)) calc(32 * var(--f));
+}
+.po-ctx__own { flex: none; width: calc(326 * var(--f)); }
+.po-ctx__row { display: flex; align-items: center; padding: calc(9 * var(--f)) 0; }
+.po-ctx__card { flex: 1; min-width: 0; width: auto; padding: calc(13 * var(--f)) calc(15 * var(--f)) calc(14 * var(--f)); }
+.po-ctx__card > .po-kick, .po-ctx__crm > .po-kick { margin-bottom: calc(9 * var(--f)); }
+.po-ctx__quote {
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(8 * var(--f));
+  margin-top: calc(8 * var(--f));
+  font: 500 max(12px, calc(15 * var(--f)))/1.3 var(--ui-font); letter-spacing: -.005em;
+}
+.po-ctx__quote span { font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); letter-spacing: 0; color: var(--ui-ink-60); }
+.po-ctx__chips { display: flex; flex-wrap: wrap; gap: calc(6 * var(--f)); }
+.po-ctx__chip {
+  display: inline-flex; align-items: center; gap: calc(6 * var(--f));
+  height: calc(22 * var(--f)); padding: 0 calc(9 * var(--f)) 0 calc(2 * var(--f));
+  border-radius: 99px; background: var(--ui-fill);
+  font: 500 max(10px, calc(11.5 * var(--f)))/1 var(--ui-font); color: var(--ui-ink-70);
+  white-space: nowrap;
+}
+.po-ctx__chip .ui-lt { width: calc(18 * var(--f)); height: calc(18 * var(--f)); min-width: 16px; min-height: 16px; font-size: max(10px, calc(10 * var(--f))); }
+.po-ctx__agent { display: flex; align-items: flex-start; gap: calc(10 * var(--f)); }
+.po-ctx__agent .ui-chat__logo { width: calc(24 * var(--f)); height: calc(24 * var(--f)); border-radius: calc(7 * var(--f)); }
+.po-ctx__agent p { flex: 1; min-width: 0; font: 400 max(11px, calc(13.5 * var(--f)))/1.5 var(--ui-text); }
+
+/* the three cards share one bus on their right */
+.po-ctx__tap { position: relative; flex: none; align-self: stretch; width: calc(26 * var(--f)); margin: calc(-9 * var(--f)) 0; }
+.po-ctx__tap::before, .po-ctx__tap::after { content: ""; position: absolute; }
+.po-ctx__tap::before { left: 0; right: 0; top: 50%; margin-top: -.75px; border-top: 1.5px solid var(--po-path); }
+.po-ctx__tap::after { right: 0; top: 0; bottom: 0; border-right: 1.5px solid var(--po-path); }
+.po-ctx__row:first-child .po-ctx__tap::after { top: 50%; }
+.po-ctx__row:last-child .po-ctx__tap::after { bottom: 50%; }
+
+/* the plug: a dashed wire that lights, then the CRM card turns solid */
+.po-ctx__plug { flex: none; display: flex; align-items: center; }
+.po-ctx__wire { position: relative; flex: none; width: calc(28 * var(--f)); height: 0; border-top: 1.5px dashed var(--po-path); }
+.po-ctx__wire i {
+  position: absolute; left: 0; right: 0; top: -1.75px; height: 2px;
+  background: var(--po-lit);
+  transform-origin: 0 50%;
+  transition: transform .6s var(--ease-out);
+}
+.po-ctx__wire::after {
+  content: ""; position: absolute; right: 0; top: -.75px;
+  width: calc(8 * var(--f)); height: calc(8 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%; background: var(--po-lit);
+  transform: translate(50%, -50%);
+  transition: background-color .3s var(--ease) .45s, box-shadow .3s var(--ease) .45s;
+}
+.js .po-ctx__plug:not(.is-on) .po-ctx__wire i { transform: scaleX(0); }
+.js .po-ctx__plug:not(.is-on) .po-ctx__wire::after { background: var(--card-2, var(--card)); box-shadow: inset 0 0 0 1.5px var(--po-lit); }
+.po-ctx__slot { flex: none; width: calc(212 * var(--f)); }
+.po-ctx__crm { padding: calc(13 * var(--f)) calc(14 * var(--f)) calc(14 * var(--f)); transition: background-color .5s var(--ease), box-shadow .5s var(--ease); }
+.po-ctx__crm::after {
+  content: ""; position: absolute; inset: 0;
+  border-radius: inherit; border: 1.5px dashed var(--po-path);
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s var(--ease);
+}
+.po-ctx__crm > * { transition: opacity .5s var(--ease); }
+.po-ctx__upd {
+  display: flex; align-items: center; gap: calc(8 * var(--f));
+  margin-top: calc(11 * var(--f)); padding-top: calc(10 * var(--f));
+  border-top: 1px solid var(--ui-line);
+  font: 400 max(10px, calc(12 * var(--f)))/1.3 var(--ui-text); color: var(--ui-ink-60);
+}
+.po-ctx__upd b { margin-left: auto; font: 500 max(11px, calc(13.5 * var(--f)))/1.3 var(--ui-font); color: var(--ui-ink); }
+.po-ctx__upd .ui-check, .po-ctx__upd .ui-check::after { transition-delay: .35s; }
+.po-ctx__synced { display: flex; width: fit-content; margin-top: calc(12 * var(--f)); transition: opacity .45s var(--ease), transform .6s var(--ease-out); }
+.js .po-ctx__crm:not(.is-on) { background: rgba(255, 255, 255, .26); box-shadow: none; }
+html.js[data-palette="deep"] .po-ctx__crm:not(.is-on) { background: rgba(255, 255, 255, .6); }   /* Deep: the faded ink sits on a near-white veil, not on the saturated colour */
+.js .po-ctx__crm:not(.is-on)::after { opacity: 1; }
+.js .po-ctx__crm:not(.is-on) > * { opacity: .5; }
+.js .po-ctx__crm:not(.is-on) .ui-check { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(9, 9, 11, .24); }
+.js .po-ctx__crm:not(.is-on) .ui-check::after { opacity: 0; transform: rotate(45deg) scale(.6); }
+.js .po-ctx__synced:not(.is-on) { opacity: 0; transform: translateY(calc(5 * var(--f))); }
+
+/* ==========================================================================
+   BAND — evidence → context → reviewed action, three pieces of one deal
+   ========================================================================== */
+.po-band__viz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(56 * var(--f)) minmax(0, 1fr) calc(56 * var(--f)) minmax(0, 1fr);
+  align-items: stretch;
+  margin-top: calc(52 * var(--f));
+}
+.po-pf {                                        /* the band's glass at 70%: its label keeps 4.5:1 on every palette (a browser without color-mix shows the line only) */
+  display: flex; flex-direction: column; min-width: 0;
+  padding: calc(12 * var(--f)) calc(10 * var(--f)) calc(10 * var(--f));
+  border-radius: calc(26 * var(--f));
+  background: color-mix(in srgb, var(--band-glass) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--band-glass-line);
+}
+.po-pf__label {
+  padding: 0 calc(8 * var(--f)) calc(10 * var(--f));
+  font: 600 max(10px, calc(11 * var(--f)))/1.2 var(--ui-text);
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--on-band);
+}
+.po-pf__card {
+  flex: 1;
+  padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(15 * var(--f));
+  box-shadow: 0 0 0 1px rgb(var(--acc-rgb) / .14), 0 calc(20 * var(--f)) calc(40 * var(--f)) calc(-22 * var(--f)) rgb(var(--shade) / .4);
+}
+.po-pf__card .ui-hd__meta { white-space: normal; }   /* the call name wraps beside the time on the narrowest desktops */
+.po-pf__quote { margin-top: calc(10 * var(--f)); font: 500 max(12px, calc(15.5 * var(--f)))/1.35 var(--ui-font); letter-spacing: -.005em; }
+.po-pf__ans { margin-top: calc(10 * var(--f)); font: 400 max(11px, calc(13.5 * var(--f)))/1.5 var(--ui-text); }
+.po-pf .ui-chat__logo { width: calc(24 * var(--f)); height: calc(24 * var(--f)); border-radius: calc(7 * var(--f)); }
+.po-pf__upd { padding: calc(14 * var(--f)) calc(16 * var(--f)) calc(6 * var(--f)); }
+.po-pf__upd .ui-upd__top { gap: calc(9 * var(--f)); }
+.po-pf__upd .ui-rows { margin-top: calc(8 * var(--f)); }
+.po-pf__upd .ui-rows dt { width: calc(54 * var(--f)); }
+.js .po-pf__upd:not(.is-ok) .ui-check { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(9, 9, 11, .24); }
+.js .po-pf__upd:not(.is-ok) .ui-check::after { opacity: 0; transform: rotate(45deg) scale(.6); }
+
+/* the thin arrows between the pieces, in the band's muted ink; a dot runs along each one once */
+.po-pf__arrow {
+  position: relative; align-self: center;
+  height: 0; margin: calc(22 * var(--f)) calc(10 * var(--f)) 0;
+  border-top: 1.5px solid var(--on-band-mute);
+}
+.po-pf__arrow::after {
+  content: ""; position: absolute; right: 0; top: -.75px;
+  width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px;
+  border: solid var(--on-band-mute); border-width: 1.5px 1.5px 0 0;
+  transform: translate(-1px, -50%) rotate(45deg);
+}
+.po-pf__arrow i {
+  position: absolute; left: 0; top: -.75px;
+  width: calc(7 * var(--f)); height: calc(7 * var(--f)); min-width: 6px; min-height: 6px;
+  border-radius: 50%; background: var(--on-band);
+  box-shadow: 0 0 calc(10 * var(--f)) var(--on-band-mute);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.js .po-pf__arrow.is-go i { animation: po-run .8s var(--ease) forwards; }
+@keyframes po-run { 0% { left: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes po-drop { 0% { top: 0; opacity: 0; } 15%, 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* ==========================================================================
+   ≤1180px — real px; the hero becomes two by two, the strip stacks
+   ========================================================================== */
+@media (max-width: 1180px) {
+  .po-hero__viz { height: auto; min-height: 480px; padding: 76px 24px 36px; }
+  .po-hero__label { top: 30px; }
+  .po-hero__track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .po-hero__line { display: none; }
+  .po-st { display: grid; grid-template-columns: 13px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+  .po-st__node { grid-column: 1; grid-row: 1; margin: 0; }
+  .po-st__name { grid-column: 2; grid-row: 1; }
+  .po-st__stem { display: none; }
+  .po-st__card { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
+
+  .po-s1, .po-s2, .po-s3, .po-s4 { max-width: 400px; }
+
+  /* the card on the paper under the text, from its left edge; no empty stage around it */
+  .po-proof { min-height: 0; }
+  .po-proof__viz { height: auto; justify-content: flex-start; }
+  .po-ctx__viz { height: auto; min-height: 520px; padding: 40px 24px; }
+
+  .po-band__viz { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-top: 40px; }
+  .po-pf__arrow { justify-self: center; align-self: auto; width: 0; height: 30px; margin: 0; border-top: 0; border-left: 1.5px solid var(--on-band-mute); }
+  .po-pf__arrow::after { right: auto; top: auto; bottom: 1px; left: -.75px; transform: translate(-50%, 0) rotate(135deg); }
+  .po-pf__arrow i { left: -.75px; top: 0; }
+  .js .po-pf__arrow.is-go i { animation-name: po-drop; }
+}
+
+/* ==========================================================================
+   ≤780px — phone: the hero runs down one rail, the proof quote opens in the
+   row, the CRM card plugs in below the three cards
+   ========================================================================== */
+@media (max-width: 780px) {
+  .po-hero__viz { min-height: 0; padding: 62px 16px 24px; }
+  .po-hero__label { top: 24px; left: 18px; }
+  .po-hero__track { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .po-st { column-gap: 12px; padding-bottom: 26px; }
+  .po-st:last-child { padding-bottom: 0; }
+  .po-st__card { grid-column: 2; margin-top: 10px; }
+  .po-st:not(:last-child)::after { content: ""; position: absolute; left: 5.75px; top: 18px; bottom: -4px; border-left: 1.5px dashed var(--po-path); }
+
+  .po-stage1, .po-stage2, .po-stage3, .po-stage4 { padding: 22px 14px; }
+  .po-s2__people { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .po-s2__pt { flex: 1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .po-proof { --pf: var(--f); }                 /* the card spans the column; its type as the other fragments */
+  .po-sig { width: 100%; max-width: 560px; margin-right: 0; }
+  .po-sig__quote { position: relative; z-index: auto; bottom: auto; right: auto; grid-column: 2 / -1; width: auto; margin-top: 12px; }
+  .po-sig__quote::after { top: auto; bottom: 100%; left: 18px; border-top-color: transparent; border-bottom-color: #13161A; }
+
+  .po-ctx__viz { flex-direction: column; align-items: stretch; min-height: 0; padding: 24px 14px; }
+  .po-ctx__own { position: relative; width: auto; display: grid; gap: 12px; }
+  .po-ctx__own::before { content: ""; position: absolute; left: 50%; top: 12px; bottom: 12px; border-left: 1.5px solid var(--po-path); transition: opacity .4s var(--ease); }
+  .js .po-ctx__viz:not(.is-s3) .po-ctx__own::before { opacity: 0; }   /* the line joins the cards once all three are there */
+  .po-ctx__row { padding: 0; }
+  .po-ctx__tap { display: none; }
+  .po-ctx__plug { flex-direction: column; align-items: stretch; }
+  .po-ctx__wire { align-self: center; width: 0; height: 30px; border-top: 0; border-left: 1.5px dashed var(--po-path); }
+  .po-ctx__wire i { left: -1.75px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; transform-origin: 50% 0; }
+  .js .po-ctx__plug:not(.is-on) .po-ctx__wire i { transform: scaleY(0); }
+  .po-ctx__wire::after { right: auto; top: auto; left: -.75px; bottom: 0; transform: translate(-50%, 50%); }
+  .po-ctx__slot { width: auto; }
+
+  .po-band__viz { max-width: none; margin-top: 32px; }
+}
+
+/* ==========================================================================
+   Reduced motion — site.js shows the final state at once; nothing moves
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .po-hero__lit, .po-hero__head, .po-st__node, .po-st__stem, .po-st__card, .po-st .ui-lt, .po-cap__mark,
+  .po-act__check, .po-act__check::after, .po-act__sync,
+  .po-tx .ui-mark, .po-tag, .po-s2 .ui-lt,
+  .po-crm .ui-check, .po-crm .ui-check::after, .po-crm__btn,
+  .po-sig__row--key::before, .po-sig__cmt, .po-sig__quote,
+  .po-ctx__own::before, .po-ctx__wire i, .po-ctx__wire::after, .po-ctx__crm, .po-ctx__crm::after, .po-ctx__crm > *,
+  .po-ctx__upd .ui-check, .po-ctx__upd .ui-check::after, .po-ctx__synced,
+  .po-pf__upd .ui-check, .po-pf__upd .ui-check::after { transition: none !important; }
+  .po-hero__head, .po-pf__arrow i { display: none; }
+}
